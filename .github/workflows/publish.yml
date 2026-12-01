@@ -1,8 +1,8 @@
 name: Publish container image
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [production]
 
 env:
   REGISTRY: ghcr.io
