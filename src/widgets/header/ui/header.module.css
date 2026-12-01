@@ -1,8 +1,6 @@
 .header {
   display: flex;
-  align-items: center;
-  padding: 16px 80px 15px;
-  line-height: 24px;
+  padding: 16px 80px;
   border-bottom: 1px solid var(--gray-100);
 }
 

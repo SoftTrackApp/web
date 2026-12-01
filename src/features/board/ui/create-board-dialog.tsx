@@ -8,6 +8,7 @@ import { Label } from '@/shared/ui/label/label';
 import { Input } from '@/shared/ui/input/input';
 import { ErrorMessage } from '@/shared/ui/error-message/error-message';
 import { Select } from '@/shared/ui/select/select';
+import { useDispatch } from 'react-redux';
 import { BoardEntity } from '@/entities/board';
 import { useBehaviorSets } from '@/entities/behavior-set';
 import { useAcademicGroups, useOtherGroups } from '@/entities/group';
@@ -40,7 +41,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
     formState: { errors },
   } = useForm<Inputs>();
 
-  const setBoard = BoardEntity.useSetBoard();
+  const dispatch = useDispatch();
 
   const behaviorSets = useBehaviorSets();
 
@@ -48,13 +49,15 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
   const otherGroups = useOtherGroups();
 
   const onSubmit: SubmitHandler<Inputs> = (data) => {
-    setBoard.mutate({
-      name: data.name,
-      users: [],
-      groupName1: data.group.value,
-      groupName2: data.subgroup?.value,
-      behaviorSetId: data.behaviorSet.value,
-    });
+    dispatch(
+      BoardEntity.actions.setBoard({
+        name: data.name,
+        users: [],
+        groupName1: data.group.value,
+        groupName2: data.subgroup?.value,
+        behaviorSetId: data.behaviorSet.value,
+      }),
+    );
   };
 
   if (behaviorSets.isPending) return null;

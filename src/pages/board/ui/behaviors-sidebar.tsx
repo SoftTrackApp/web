@@ -1,6 +1,7 @@
 import classes from './behaviors-sidebar.module.css';
 import { Select } from '@/shared/ui/select/select';
 import { BoardEntity, type Board } from '@/entities/board';
+import { useDispatch } from 'react-redux';
 import { BehaviorItem } from './behavior-item';
 import { useBehaviorSets } from '@/entities/behavior-set';
 
@@ -15,7 +16,7 @@ type Option = {
 };
 
 export function BehaviorsSidebar({ board, onBehaviorClick }: BehaviorsSidebar) {
-  const setBehaviorSetId = BoardEntity.useSetBehaviorSetId();
+  const dispatch = useDispatch();
 
   const behaviorSets = useBehaviorSets();
 
@@ -36,7 +37,7 @@ export function BehaviorsSidebar({ board, onBehaviorClick }: BehaviorsSidebar) {
   );
 
   const onBehaviorSetChange = (newBehaviorSet: Option) => {
-    setBehaviorSetId.mutate(newBehaviorSet.value);
+    dispatch(BoardEntity.actions.setBehaviorSetId(newBehaviorSet.value));
   };
 
   return (

@@ -1,8 +1,6 @@
 import ReactSelect, { type Props } from 'react-select';
 
-export function Select<Option = unknown, IsMulti extends boolean = false>(
-  props: Props<Option, IsMulti>,
-) {
+export function Select(props: Props) {
   return (
     <ReactSelect
       styles={{

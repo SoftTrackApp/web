@@ -1,11 +1,12 @@
-import { useAddUserBehavior, useBoard, useClearBoard, useSetBehaviorSetId, useSetBoard } from './model/hooks';
+import { saga } from './model/sagas';
+import { selectors } from './model/selectors';
+import { actions, reducer } from './model/slice';
 
 export const BoardEntity = {
-  useBoard,
-  useSetBoard,
-  useSetBehaviorSetId,
-  useAddUserBehavior,
-  useClearBoard,
+  reducer,
+  actions,
+  saga,
+  selectors,
 };
 
-export type { Board, AddBehaviorAction, RecordCreate } from './model/types';
+export type { Board } from './model/types';

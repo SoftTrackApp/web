@@ -1,6 +1,7 @@
 import classes from './header.module.css';
 import clsx from 'clsx';
 import { NavLink } from 'react-router';
+import { useDispatch, useSelector } from 'react-redux';
 import { Button } from '@/shared/ui/button/button';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
@@ -9,16 +10,14 @@ import { useSession, useLogout } from '@/features/session';
 
 const navLinks = [
   { name: 'Главная', to: '/', restricted: false },
-  { name: 'Навыки', to: '/skills', restricted: true },
-  { name: 'Участники', to: '/participants', restricted: true },
   { name: 'Доска оценивания', to: '/board', restricted: true },
   { name: 'Статистика', to: '/dashboard', restricted: false },
 ];
 
 export function Header() {
-  const { data: board } = BoardEntity.useBoard();
-  const clearBoard = BoardEntity.useClearBoard();
+  const dispatch = useDispatch();
 
+  const board = useSelector(BoardEntity.selectors.selectBoard);
   const session = useSession();
 
   const logout = useLogout();
@@ -44,8 +43,12 @@ export function Header() {
         )}
 
         <div className={classes.buttons}>
-          {board?.currentBoard && (
-            <Button variant="secondary" size="sm" onClick={() => clearBoard.mutate()}>
+          {board && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => dispatch(BoardEntity.actions.clearBoard())}
+            >
               Сохранить доску
             </Button>
           )}
@@ -83,11 +86,11 @@ export function Header() {
       )}
 
       <div className={classes.headerMobile}>
-        {board?.currentBoard && !open && (
+        {board && !open && (
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => clearBoard.mutate()}
+            onClick={() => dispatch(BoardEntity.actions.clearBoard())}
           >
             Сохранить доску
           </Button>
