@@ -9,10 +9,12 @@
   left: 0;
   background-color: var(--backdrop);
   padding: 0 24px;
+  overflow-y: auto;
 }
 
 .dialog {
   position: relative;
+  margin: auto;
   padding: 48px;
   background-color: var(--white);
   box-shadow: 0 0 16px 4px var(--shadow);

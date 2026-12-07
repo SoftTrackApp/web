@@ -27,3 +27,23 @@
   font-size: 14px;
   color: var(--red-500);
 }
+
+@media (max-width: 1024px) {
+  .head {
+    padding: 24px;
+  }
+
+  .content {
+    padding: 20px 24px 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .head {
+    padding: 16px;
+  }
+
+  .content {
+    padding: 16px 16px 0;
+  }
+}

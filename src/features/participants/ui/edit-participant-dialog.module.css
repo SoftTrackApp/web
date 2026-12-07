@@ -78,11 +78,19 @@
   display: flex;
 }
 
-.select {
+.dialog .select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 15px;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  background: var(--white);
   text-align: left;
+}
+
+.dialog .select:focus {
+  border-color: var(--gray-400);
 }
 
 .selectValue {
@@ -131,4 +139,33 @@
 
 .secondary:hover {
   background: var(--gray-50);
+}
+
+@media (max-width: 720px) {
+  .dialog {
+    padding: 28px 20px 24px;
+  }
+
+  .close {
+    top: 20px;
+    right: 20px;
+  }
+
+  .form {
+    gap: 13px;
+    margin-top: 24px;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .row .input {
+    flex: none;
+  }
+
+  .primary {
+    margin-top: 24px;
+  }
 }

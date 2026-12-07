@@ -69,3 +69,9 @@
 .add:hover {
   color: var(--gray-700);
 }
+
+@media (max-width: 1024px) {
+  .tabs {
+    overflow-x: auto;
+  }
+}

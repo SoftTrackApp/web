@@ -1,6 +1,6 @@
 import classes from './dropdown.module.css';
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 
 export interface DropdownItem {
@@ -33,6 +33,16 @@ export function Dropdown({
 }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !panelRef.current) return;
+    const rect = panelRef.current.getBoundingClientRect();
+    const overflowRight = rect.right - window.innerWidth;
+    if (overflowRight > -1) {
+      panelRef.current.style.transform = `translateX(${-overflowRight}px)`;
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,12 +81,13 @@ export function Dropdown({
 
       {open && (
         <div
+          ref={panelRef}
           className={clsx(
             classes.panel,
             align === 'end' && classes.panelEnd,
             variant === 'menu' && classes.panelMenu,
           )}
-          style={{ width, top: `calc(100% + ${panelOffset}px)` }}
+          style={{ width: `min(${width}px, calc(100vw - 32px))`, top: `calc(100% + ${panelOffset}px)` }}
         >
           {items.map((item, index) => (
             <button

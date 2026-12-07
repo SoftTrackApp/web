@@ -46,8 +46,8 @@ export function ParticipantsTable({
               />
             </th>
             <th>Участник</th>
-            <th>Роль</th>
             <th>Группы</th>
+            <th>Роль</th>
             <th />
           </tr>
         </thead>
@@ -80,10 +80,6 @@ export function ParticipantsTable({
               </td>
 
               <td>
-                <RoleBadge role={participant.role} />
-              </td>
-
-              <td>
                 <div className={classes.groups}>
                   {participant.groups.map((group) => (
                     <span key={group} className={classes.group}>
@@ -91,6 +87,10 @@ export function ParticipantsTable({
                     </span>
                   ))}
                 </div>
+              </td>
+
+              <td>
+                <RoleBadge role={participant.role} />
               </td>
 
               <td className={classes.actions}>
@@ -102,6 +102,7 @@ export function ParticipantsTable({
                       onSelect: () => onEdit(participant),
                     },
                   ]}
+                  align="end"
                   panelOffset={9}
                   triggerClassName={clsx(classes.kebab)}
                 />
