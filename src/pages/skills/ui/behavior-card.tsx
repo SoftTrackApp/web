@@ -12,6 +12,7 @@ interface BehaviorCardProps {
   onEdit: () => void;
   onRemove: () => void;
   onSkillsChange: (skills: Skill[]) => void;
+  flip?: boolean;
 }
 
 export function BehaviorCard({
@@ -21,6 +22,7 @@ export function BehaviorCard({
   onEdit,
   onRemove,
   onSkillsChange,
+  flip = false,
 }: BehaviorCardProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
@@ -65,6 +67,7 @@ export function BehaviorCard({
           templates={templates}
           onChange={onTemplatesChange}
           onSelect={addSkill}
+          flip={flip}
           triggerClassName={classes.addButton}
           trigger={
             <>
@@ -72,7 +75,7 @@ export function BehaviorCard({
                 <Plus size={16} strokeWidth={1.33} />
                 Добавить soft skill
               </span>
-              <LayoutTemplate size={16} />
+              <LayoutTemplate size={16} strokeWidth={2} />
             </>
           }
         />

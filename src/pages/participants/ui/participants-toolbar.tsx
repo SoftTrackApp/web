@@ -1,4 +1,5 @@
 import classes from './participants-toolbar.module.css';
+import clsx from 'clsx';
 import { ChevronDown, Search } from 'lucide-react';
 import { Dropdown, type DropdownItem } from './dropdown';
 import {
@@ -58,7 +59,7 @@ export function ParticipantsToolbar({
 
       <div className={classes.filters}>
         <div className={classes.search}>
-          <Search size={14} className={classes.searchIcon} />
+          <Search size={20} strokeWidth={2} className={classes.searchIcon} />
           <input
             className={classes.searchInput}
             placeholder="Найти"
@@ -70,24 +71,34 @@ export function ParticipantsToolbar({
         <Dropdown
           className={classes.selectRoot}
           triggerClassName={classes.select}
+          variant="checkbox"
+          panelOffset={9}
           trigger={
             <>
-              <span className={classes.selectValue}>
+              <span
+                className={clsx(role ? classes.value : classes.placeholder)}
+              >
                 {role ? roleLabels[role] : 'Роль'}
               </span>
-              <ChevronDown size={16} className={classes.chevron} />
+              <ChevronDown size={20} strokeWidth={2} className={classes.chevron} />
             </>
           }
           items={roleItems}
         />
 
         <Dropdown
-          className={classes.selectRoot}
+          className={classes.selectRootSecond}
           triggerClassName={classes.select}
+          variant="checkbox"
+          panelOffset={9}
           trigger={
             <>
-              <span className={classes.selectValue}>{group ?? 'Группа'}</span>
-              <ChevronDown size={16} className={classes.chevron} />
+              <span
+                className={clsx(group ? classes.value : classes.placeholder)}
+              >
+                {group ?? 'Группа'}
+              </span>
+              <ChevronDown size={20} strokeWidth={2} className={classes.chevron} />
             </>
           }
           items={groupItems}

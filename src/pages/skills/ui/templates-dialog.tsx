@@ -93,7 +93,7 @@ export function TemplatesDialog({
     <div className={classes.overlay} onMouseDown={onClose}>
       <div className={classes.panel} onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className={classes.close} onClick={onClose} aria-label="Закрыть">
-          <X size={20} />
+          <X size={20} strokeWidth={2} />
         </button>
 
         <div className={classes.left}>
@@ -106,7 +106,7 @@ export function TemplatesDialog({
           </div>
 
           <label className={classes.search}>
-            <Search size={20} />
+            <Search size={20} strokeWidth={2} />
             <input
               className={classes.input}
               placeholder="Найти..."
@@ -192,7 +192,7 @@ export function TemplatesDialog({
               'Сохранить изменения'
             ) : (
               <>
-                <Plus size={20} />
+                <Plus size={20} strokeWidth={2} />
                 Добавить в доску
               </>
             )}

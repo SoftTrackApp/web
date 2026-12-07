@@ -12,6 +12,7 @@
 }
 
 .dialog {
+  position: relative;
   padding: 48px;
   background-color: var(--white);
   box-shadow: 0 0 16px 4px var(--shadow);

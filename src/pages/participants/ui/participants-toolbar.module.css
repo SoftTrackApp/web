@@ -1,31 +1,34 @@
 .toolbar {
   display: flex;
   align-items: center;
-  height: 44px;
+  height: 43px;
+  margin-bottom: 34.5px;
 }
 
 .title {
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
   color: var(--gray-500);
 }
 
 .filters {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 13px;
   margin-left: auto;
-  margin-right: 8px;
 }
 
 .search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 304px;
-  height: 44px;
-  padding: 0 8px;
-  border-top: 1px solid var(--gray-300);
-  border-bottom: 1px solid var(--gray-300);
+  gap: 9px;
+  width: 319px;
+  height: 43px;
+  padding: 0 16px 0 12.5px;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  background: var(--white);
 }
 
 .searchIcon {
@@ -39,8 +42,8 @@
   outline: none;
   background: none;
   font-family: inherit;
-  font-size: 14px;
-  color: var(--gray-700);
+  font-size: 15px;
+  color: var(--gray-900);
 }
 
 .searchInput::placeholder {
@@ -48,33 +51,41 @@
 }
 
 .selectRoot {
-  display: block;
-  width: 204px;
+  width: 219px;
 }
 
-.selectRoot:last-child {
-  width: 194px;
+.selectRootSecond {
+  width: 209px;
 }
 
 .select {
   justify-content: space-between;
   width: 100%;
-  height: 44px;
-  padding: 0 4px;
-  border-top: 1px solid var(--gray-300);
-  border-bottom: 1px solid var(--gray-300);
+  height: 43px;
+  padding: 0 12.5px 0 14px;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
   background: var(--white);
   font-size: 15px;
+}
+
+.placeholder {
   color: var(--gray-600);
 }
 
-.selectValue {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.value {
+  color: var(--gray-900);
 }
 
 .chevron {
   flex-shrink: 0;
-  color: var(--gray-500);
+  color: var(--gray-600);
+}
+
+.select[data-open="true"] {
+  border-color: var(--purple-500);
+}
+
+.select[data-open="true"] .placeholder {
+  color: var(--gray-900);
 }

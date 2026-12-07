@@ -115,11 +115,12 @@ export function SkillsPage() {
       </div>
 
       <div className={classes.grid}>
-        {activeSet?.behaviors.map((behavior) => (
+        {activeSet?.behaviors.map((behavior, index) => (
           <BehaviorCard
             key={behavior.id}
             behavior={behavior}
             templates={templates}
+            flip={index % 4 === 3}
             onTemplatesChange={setSkillTemplateList}
             onEdit={() => openBehavior(behavior.id)}
             onRemove={() =>
@@ -138,7 +139,7 @@ export function SkillsPage() {
         {activeSet && (
           <button type="button" className={classes.tile} onClick={openTemplates}>
             Создать поведение
-            <Plus size={32} />
+            <Plus size={22} strokeWidth={2.8} />
           </button>
         )}
       </div>
