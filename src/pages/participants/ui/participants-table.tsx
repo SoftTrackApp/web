@@ -80,13 +80,15 @@ export function ParticipantsTable({
               </td>
 
               <td>
-                <div className={classes.groups}>
-                  {participant.groups.map((group) => (
-                    <span key={group} className={classes.group}>
-                      {group}
-                    </span>
-                  ))}
-                </div>
+                {participant.role === 'ученик' && (
+                  <div className={classes.groups}>
+                    {participant.groups.map((group) => (
+                      <span key={group} className={classes.group}>
+                        {group}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </td>
 
               <td>

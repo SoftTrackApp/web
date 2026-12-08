@@ -58,12 +58,14 @@ export function EditParticipantDialog({
             placeholder="Логин"
           />
 
-          <input
-            className={classes.input}
-            value={group}
-            onChange={(event) => setGroup(event.target.value)}
-            placeholder="Группа"
-          />
+          {role === 'ученик' && (
+            <input
+              className={classes.input}
+              value={group}
+              onChange={(event) => setGroup(event.target.value)}
+              placeholder="Группа"
+            />
+          )}
         </div>
 
         <Dropdown

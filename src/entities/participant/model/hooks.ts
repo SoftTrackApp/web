@@ -8,7 +8,7 @@ const mockParticipants: Participant[] = [
     lastName: 'Иванов',
     login: 'i25s0001',
     role: 'администратор',
-    groups: ['ИТ25-11'],
+    groups: [],
   },
   {
     id: 2,
@@ -16,7 +16,7 @@ const mockParticipants: Participant[] = [
     lastName: 'Петров',
     login: 'i25s0002',
     role: 'преподаватель',
-    groups: ['ИТ25-12'],
+    groups: [],
   },
   {
     id: 3,
@@ -32,7 +32,7 @@ const mockParticipants: Participant[] = [
     lastName: 'Кузнецова',
     login: 'i25s0004',
     role: 'методист',
-    groups: ['ИТ25-14'],
+    groups: [],
   },
   {
     id: 5,
@@ -40,7 +40,7 @@ const mockParticipants: Participant[] = [
     lastName: 'Соколов',
     login: 'i25s0005',
     role: 'преподаватель',
-    groups: ['ИТ25-11'],
+    groups: [],
   },
   {
     id: 6,
