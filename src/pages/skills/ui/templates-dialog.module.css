@@ -234,6 +234,17 @@
   white-space: nowrap;
 }
 
+.skillAddInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: #3f3e40;
+}
+
 .skillRemove {
   display: flex;
   align-items: center;
