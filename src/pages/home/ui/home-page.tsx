@@ -1,7 +1,7 @@
 import classes from './home-page.module.css';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ChartBarBig, ClipboardCheck } from 'lucide-react';
+import { ChartBarBig, ClipboardCheck, LibraryBig, Users } from 'lucide-react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { CreateBoardDialog } from '@/features/board';
 import { ActionCard } from './action-card';
@@ -36,6 +36,26 @@ export function HomePage() {
             icon={<ChartBarBig size={64} />}
           />
         </Link>
+
+        {session.data?.role !== 'студент' && (
+          <Link to="/participants">
+            <ActionCard
+              title="Управление участниками"
+              description="Участники, группы и роли"
+              icon={<Users size={64} />}
+            />
+          </Link>
+        )}
+
+        {session.data?.role !== 'студент' && (
+          <Link to="/skills">
+            <ActionCard
+              title="Библиотека навыков"
+              description="Шаблоны поведений и soft skills"
+              icon={<LibraryBig size={64} />}
+            />
+          </Link>
+        )}
       </div>
 
       {showBoardDialog && (
