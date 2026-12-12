@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RecordApi } from '../api';
+import type { RecordCreate, RecordEdit } from './types';
 
 interface UseRecordsProps {
   receiverId: string;
@@ -8,10 +9,53 @@ interface UseRecordsProps {
 
 export function useRecords({ receiverId, isMine = false }: UseRecordsProps) {
   return useQuery({
-    queryKey: ['records', receiverId],
+    queryKey: ['records', receiverId, isMine],
     queryFn: () =>
       isMine
         ? RecordApi.fetchMyRecords(receiverId)
         : RecordApi.fetchRecords(receiverId),
+    enabled: Boolean(receiverId),
+  });
+}
+
+export function useCreateRecord(receiverId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: Omit<RecordCreate, 'receiverId'>) =>
+      RecordApi.createRecord({ ...data, receiverId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['records', receiverId] });
+    },
+  });
+}
+
+export function useDeleteRecord(receiverId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => RecordApi.deleteRecord(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['records', receiverId] });
+    },
+  });
+}
+
+export function useEditRecord(receiverId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ record, comment, title }: RecordEdit) => {
+      await RecordApi.createRecord({
+        title,
+        receiverId,
+        behaviorId: record.behaviorId,
+        comment,
+      });
+      await RecordApi.deleteRecord(record.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['records', receiverId] });
+    },
   });
 }

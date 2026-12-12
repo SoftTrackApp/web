@@ -10,7 +10,7 @@ import { ErrorMessage } from '@/shared/ui/error-message/error-message';
 import { Select } from '@/shared/ui/select/select';
 import { BoardEntity } from '@/entities/board';
 import { useBehaviorSets } from '@/entities/behavior-set';
-import { useAcademicGroups, useOtherGroups } from '@/entities/group';
+import { useGroups } from '@/entities/group';
 
 interface CreateBoardDialogProps {
   onClose?: () => void;
@@ -20,11 +20,7 @@ type Inputs = {
   name: string;
   group: {
     label: string;
-    value: string;
-  };
-  subgroup?: {
-    label: string;
-    value: string;
+    value: number;
   };
   behaviorSet: {
     label: string;
@@ -43,16 +39,14 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
   const setBoard = BoardEntity.useSetBoard();
 
   const behaviorSets = useBehaviorSets();
-
-  const academicGroups = useAcademicGroups();
-  const otherGroups = useOtherGroups();
+  const groups = useGroups();
 
   const onSubmit: SubmitHandler<Inputs> = (data) => {
     setBoard.mutate({
       name: data.name,
       users: [],
-      groupName1: data.group.value,
-      groupName2: data.subgroup?.value,
+      groupId: data.group.value,
+      groupName: data.group.label,
       behaviorSetId: data.behaviorSet.value,
     });
   };
@@ -60,11 +54,8 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
   if (behaviorSets.isPending) return null;
   if (behaviorSets.error) return <span>{behaviorSets.error.message}</span>;
 
-  if (academicGroups.isPending) return null;
-  if (academicGroups.error) return <span>{academicGroups.error.message}</span>;
-
-  if (otherGroups.isPending) return null;
-  if (otherGroups.error) return <span>{otherGroups.error.message}</span>;
+  if (groups.isPending) return null;
+  if (groups.error) return <span>{groups.error.message}</span>;
 
   return (
     <Dialog onClose={onClose}>
@@ -100,41 +91,15 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
                 placeholder="Выберите группу"
                 value={field.value}
                 onChange={field.onChange}
-                options={academicGroups.data.map((group) => ({
+                options={groups.data.map((group) => ({
                   label: group.name,
-                  value: group.name,
+                  value: group.id,
                 }))}
               />
             )}
           />
 
           {errors.group && <ErrorMessage>{errors.group.message}</ErrorMessage>}
-        </div>
-
-        <div className={classes.field}>
-          <Label htmlFor="subgroup">Подгруппа</Label>
-
-          <Controller
-            name="subgroup"
-            control={control}
-            render={({ field }) => (
-              <Select
-                id="subgroup"
-                placeholder="Выберите группу"
-                value={field.value}
-                onChange={field.onChange}
-                options={otherGroups.data.map((group) => ({
-                  label: group.name,
-                  value: group.name,
-                }))}
-                isClearable
-              />
-            )}
-          />
-
-          {errors.subgroup && (
-            <ErrorMessage>{errors.subgroup.message}</ErrorMessage>
-          )}
         </div>
 
         <div className={classes.field}>

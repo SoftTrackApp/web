@@ -1,7 +1,7 @@
 import classes from './participants-table.module.css';
 import clsx from 'clsx';
 import { MoreVertical } from 'lucide-react';
-import { Dropdown } from './dropdown';
+import { Dropdown } from '@/shared/ui/dropdown';
 import { RoleBadge } from './role-badge';
 import type { Participant } from '@/entities/participant';
 

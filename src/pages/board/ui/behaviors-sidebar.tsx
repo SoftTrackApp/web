@@ -4,7 +4,7 @@ import { BoardEntity, type Board } from '@/entities/board';
 import { BehaviorItem } from './behavior-item';
 import { useBehaviorSets } from '@/entities/behavior-set';
 
-interface BehaviorsSidebar {
+interface BehaviorsSidebarProps {
   board: Board;
   onBehaviorClick: (behaviorId: number) => void;
 }
@@ -14,7 +14,10 @@ type Option = {
   value: number;
 };
 
-export function BehaviorsSidebar({ board, onBehaviorClick }: BehaviorsSidebar) {
+export function BehaviorsSidebar({
+  board,
+  onBehaviorClick,
+}: BehaviorsSidebarProps) {
   const setBehaviorSetId = BoardEntity.useSetBehaviorSetId();
 
   const behaviorSets = useBehaviorSets();
@@ -22,16 +25,16 @@ export function BehaviorsSidebar({ board, onBehaviorClick }: BehaviorsSidebar) {
   if (behaviorSets.isPending) return null;
   if (behaviorSets.error) return <span>{behaviorSets.error.message}</span>;
 
-  const behaviorSet = behaviorSets.data?.find(
+  const behaviorSet = behaviorSets.data.find(
     (bs) => bs.id === board.behaviorSetId,
   );
 
-  const behaviorSetOptions = behaviorSets.data?.map((bs) => ({
+  const behaviorSetOptions = behaviorSets.data.map((bs) => ({
     label: bs.name,
     value: bs.id,
   }));
 
-  const defaultBehaviorSet = behaviorSetOptions?.find(
+  const currentOption = behaviorSetOptions.find(
     (bs) => bs.value === behaviorSet?.id,
   );
 
@@ -43,8 +46,9 @@ export function BehaviorsSidebar({ board, onBehaviorClick }: BehaviorsSidebar) {
     <section className={classes.sideSection}>
       <Select
         onChange={(b) => onBehaviorSetChange(b as Option)}
-        defaultValue={defaultBehaviorSet}
+        value={currentOption}
         options={behaviorSetOptions}
+        isSearchable={false}
       />
 
       <div className={classes.behaviorsList} role="list">

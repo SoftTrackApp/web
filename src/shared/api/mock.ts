@@ -29,17 +29,19 @@ const students = [
   { id: '6', fName: 'Сергей', lName: 'Лебедев' },
 ];
 
-const academicGroups = [
-  { name: 'ИТ25-11', description: 'Академическая группа' },
-  { name: 'ИТ25-12', description: 'Академическая группа' },
-  { name: 'ИТ25-13', description: 'Академическая группа' },
-  { name: 'ИТ25-14', description: 'Академическая группа' },
+const groups = [
+  { id: 1, name: 'ИТ25-11' },
+  { id: 2, name: 'ИТ25-12' },
+  { id: 3, name: 'ИТ25-13' },
+  { id: 4, name: 'ИТ25-14' },
 ];
 
-const otherGroups = [
-  { name: 'Первая подгруппа', description: 'Подгруппа' },
-  { name: 'Вторая подгруппа', description: 'Подгруппа' },
-];
+const groupUsers: Record<number, typeof students> = {
+  1: students.slice(0, 4),
+  2: students.slice(1, 5),
+  3: students,
+  4: students.slice(2, 4),
+};
 
 const softskills = [
   { id: 1, name: 'Коммуникация', totalCount: 14 },
@@ -54,29 +56,89 @@ const behaviors = [
   { id: 3, name: 'Аргументация', count: 2 },
 ];
 
-const records = [
+const behaviorCatalog = [
+  { id: 1, name: 'Предлагает новые идеи' },
+  { id: 2, name: 'Помогает сокомандникам' },
+  { id: 3, name: 'Выводит на дискуссию' },
+  { id: 4, name: 'Положительно воспринимает критику' },
+  { id: 5, name: 'Дает обратную связь' },
+  { id: 6, name: 'Адаптирует стиль общения под аудиторию' },
+  { id: 7, name: 'Структурирует мысли' },
+  { id: 8, name: 'Уточняет требования к задаче' },
+  { id: 9, name: 'Предлагает альтернативные решения' },
+  { id: 10, name: 'Задает вопросы' },
+  { id: 11, name: 'Активно слушает' },
+  { id: 12, name: 'Возвращается к теме дискуссии' },
+  { id: 13, name: 'Анализирует информацию' },
+];
+
+const behaviorSetDraft = [
   {
     id: 1,
-    title: 'Поток 1',
-    behaviorId: 1,
-    comment: 'Внимательно слушал и задавал уточняющие вопросы',
-    createdAt: '2026-11-28T10:15:00',
+    name: 'Проектная деятельность "Решение кейсов"',
+    behaviorIds: [1, 8, 6, 7, 10, 12, 13, 9],
   },
   {
     id: 2,
-    title: 'Поток 1',
-    behaviorId: 2,
-    comment: 'Дал развёрнутую обратную связь однокурснику',
-    createdAt: '2026-12-02T12:40:00',
+    name: 'Философия/Литература',
+    behaviorIds: [3, 4, 5, 7, 6, 11, 12],
   },
   {
     id: 3,
-    title: 'Поток 1',
-    behaviorId: 1,
-    comment: 'Помог сформулировать вывод по задаче',
-    createdAt: '2026-12-05T09:05:00',
+    name: 'Инженерное мышление',
+    behaviorIds: [1, 2, 8, 9, 13],
   },
 ];
+
+const behaviorSets = behaviorSetDraft.map((set) => ({
+  id: set.id,
+  name: set.name,
+  behaviors: set.behaviorIds.map((id) => behaviorCatalog.find((b) => b.id === id)),
+}));
+
+let records: Array<{
+  id: number;
+  receiverId: string;
+  title: string;
+  behaviorId: number;
+  comment: string;
+  createdAt: string;
+}> = [
+  {
+    id: 1,
+    receiverId: '2',
+    title: 'Поток 1',
+    behaviorId: 1,
+    comment: 'Аргументировал свою позицию',
+    createdAt: '2026-12-05T09:05:00',
+  },
+  {
+    id: 2,
+    receiverId: '2',
+    title: 'Поток 1',
+    behaviorId: 7,
+    comment: 'Применял навыки критического мышления',
+    createdAt: '2026-12-05T09:10:00',
+  },
+  {
+    id: 3,
+    receiverId: '2',
+    title: 'Поток 1',
+    behaviorId: 8,
+    comment: 'Задавал уточняющие вопросы',
+    createdAt: '2026-12-05T09:15:00',
+  },
+  {
+    id: 4,
+    receiverId: '3',
+    title: 'Поток 1',
+    behaviorId: 11,
+    comment: 'Внимательно слушал и задавал вопросы',
+    createdAt: '2026-12-06T11:00:00',
+  },
+];
+
+let nextRecordId = 5;
 
 export const mockAdapter: AxiosAdapter = (config) => {
   const method = (config.method ?? 'get').toLowerCase();
@@ -97,18 +159,49 @@ export const mockAdapter: AxiosAdapter = (config) => {
     }
   }
 
-  if (url === '/groups/academic') return ok(academicGroups);
-  if (url === '/groups/other') return ok(otherGroups);
-  if (url === '/groups/intersection') return ok(students);
+  if (url === '/groups') return ok(groups);
+
+  const groupUsersMatch = url.match(/^\/groups\/(\d+)\/users$/);
+  if (groupUsersMatch) {
+    return ok(groupUsers[Number(groupUsersMatch[1])] ?? students);
+  }
 
   if (url === '/users/students') return ok(students);
+
+  if (url === '/behavior-sets') return ok(behaviorSets);
 
   if (url === '/statistics/softskills') return ok(softskills);
   if (url === '/statistics/behaviors') return ok(behaviors);
 
-  if (url.startsWith('/records/by-receiver')) return ok({ content: records });
+  const receiverMatch = url.match(/^\/records\/by-receiver\/([^/]+)(\/mine)?$/);
+  if (receiverMatch) {
+    const receiverId = decodeURIComponent(receiverMatch[1]);
+    return ok({ content: records.filter((r) => r.receiverId === receiverId) });
+  }
 
-  if (url === '/records' && method === 'post') return ok(null, 201);
+  if (url === '/records' && method === 'post') {
+    const data = JSON.parse(config.data as string);
+
+    records = [
+      {
+        id: nextRecordId++,
+        receiverId: data.receiverId,
+        title: data.title,
+        behaviorId: data.behaviorId,
+        comment: data.comment ?? '',
+        createdAt: new Date().toISOString(),
+      },
+      ...records,
+    ];
+
+    return ok(null, 201);
+  }
+
+  const deleteRecordMatch = url.match(/^\/records\/(\d+)$/);
+  if (deleteRecordMatch && method === 'delete') {
+    records = records.filter((r) => r.id !== Number(deleteRecordMatch[1]));
+    return ok(null, 204);
+  }
 
   const notFound = reply(config, { message: 'Not found' }, 404);
 

@@ -1,7 +1,7 @@
 import classes from './participants-toolbar.module.css';
 import clsx from 'clsx';
 import { ChevronDown, Search } from 'lucide-react';
-import { Dropdown, type DropdownItem } from './dropdown';
+import { Dropdown, type DropdownItem } from '@/shared/ui/dropdown';
 import {
   roleLabels,
   roleOrder,

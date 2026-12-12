@@ -9,3 +9,16 @@ export interface IRecord {
 export interface RecordsResponse {
   content: IRecord[];
 }
+
+export interface RecordCreate {
+  title: string;
+  receiverId: string;
+  behaviorId: number;
+  comment?: string;
+}
+
+export interface RecordEdit {
+  record: IRecord;
+  comment: string;
+  title: string;
+}

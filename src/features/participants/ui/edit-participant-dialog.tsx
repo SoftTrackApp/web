@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Dialog } from '@/shared/ui/dialog/dialog';
-import { Dropdown } from '@/pages/participants/ui/dropdown';
+import { Dropdown } from '@/shared/ui/dropdown';
 import {
   roleLabels,
   roleOrder,

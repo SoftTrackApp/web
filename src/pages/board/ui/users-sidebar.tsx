@@ -1,9 +1,7 @@
-import clsx from 'clsx';
 import classes from './users-sidebar.module.css';
-import { ChevronLeft } from 'lucide-react';
-import { Input } from '@/shared/ui/input/input';
+import clsx from 'clsx';
+import { Check, ChevronLeft, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import type { User } from '@/entities/user';
 import type { Board } from '@/entities/board';
 
@@ -11,18 +9,18 @@ interface UsersSidebarProps {
   board: Board;
   selectedUser: User | null;
   onUserSelect: (u: User) => void;
+  onExit: () => void;
 }
 
 export function UsersSidebar({
   board,
   selectedUser,
   onUserSelect,
+  onExit,
 }: UsersSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const users = useMemo(() => {
-    if (!board) return [];
-
     const q = searchQuery.trim().toLowerCase();
 
     return board.users.filter((u) =>
@@ -32,15 +30,20 @@ export function UsersSidebar({
 
   return (
     <section className={classes.sideSection}>
-      <Link to="/" className={classes.homeLink}>
-        <ChevronLeft /> Вернуться на Главную
-      </Link>
+      <button type="button" className={classes.homeLink} onClick={onExit}>
+        <ChevronLeft size={20} />
+        Вернуться на Главную
+      </button>
 
-      <Input
-        placeholder="Найти"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-      />
+      <div className={classes.search}>
+        <Search size={18} className={classes.searchIcon} />
+        <input
+          className={classes.searchInput}
+          placeholder="Найти"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
 
       <div className={classes.usersList} role="list">
         {users.map((u) => (
@@ -53,7 +56,11 @@ export function UsersSidebar({
             onClick={() => onUserSelect(u)}
             role="listitem"
           >
-            {u.fName} {u.lName}
+            <span className={classes.userName}>
+              {u.fName} {u.lName}
+            </span>
+
+            {u.id === selectedUser?.id && <Check size={20} />}
           </div>
         ))}
       </div>

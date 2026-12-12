@@ -43,9 +43,16 @@ export function Header() {
 
         <div className={classes.buttons}>
           {board?.currentBoard && (
-            <Button variant="secondary" size="sm" onClick={() => clearBoard.mutate()}>
-              Сохранить доску
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => clearBoard.mutate()}
+              >
+                Сохранить доску
+              </Button>
+              <span className={classes.divider} />
+            </>
           )}
 
           <button onClick={() => logout.mutate()} className={classes.logOut}>
