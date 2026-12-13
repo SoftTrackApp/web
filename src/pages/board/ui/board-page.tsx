@@ -71,18 +71,28 @@ export function BoardPage() {
     return names;
   }, [behaviorSets.data]);
 
-  const marks = useMemo(
-    () =>
-      (records.data?.content ?? []).filter(
-        (record) => !(record.comment ?? '').trim(),
-      ),
+  const recordsList = useMemo(
+    () => records.data?.content ?? [],
     [records.data],
   );
+
+  const marks = useMemo(() => {
+    const unique = new Map<number, IRecord>();
+
+    recordsList.forEach((record) => {
+      if ((record.comment ?? '').trim()) return;
+      if (!unique.has(record.behaviorId)) {
+        unique.set(record.behaviorId, record);
+      }
+    });
+
+    return [...unique.values()];
+  }, [recordsList]);
 
   const commentsByBehavior = useMemo(() => {
     const grouped = new Map<number, IRecord[]>();
 
-    records.data?.content.forEach((record) => {
+    recordsList.forEach((record) => {
       if (!(record.comment ?? '').trim()) return;
 
       const items = grouped.get(record.behaviorId) ?? [];
@@ -91,7 +101,7 @@ export function BoardPage() {
     });
 
     return grouped;
-  }, [records.data]);
+  }, [recordsList]);
 
   const comments = useMemo(() => {
     if (commentsFor === null) return [];
@@ -102,10 +112,11 @@ export function BoardPage() {
   const addBehavior = useCallback(
     (behaviorId: number) => {
       if (!board || !selectedUser) return;
+      if (marks.some((mark) => mark.behaviorId === behaviorId)) return;
 
       createRecord.mutate({ title: board.name, behaviorId });
     },
-    [board, selectedUser, createRecord],
+    [board, selectedUser, marks, createRecord],
   );
 
   const onDragEnd = (e: DragEndEvent) => {
@@ -146,14 +157,12 @@ export function BoardPage() {
   };
 
   const removeBehavior = (mark: BehaviorMark) => {
-    deleteRecord.mutate(mark.id);
+    recordsList
+      .filter((record) => record.behaviorId === mark.behaviorId)
+      .forEach((record) => deleteRecord.mutate(record.id));
 
     if (commentsFor === mark.behaviorId) {
-      const rest = marks.filter(
-        (item) => item.behaviorId === mark.behaviorId && item.id !== mark.id,
-      );
-
-      if (!rest.length) setCommentsFor(null);
+      setCommentsFor(null);
     }
   };
 
@@ -203,7 +212,11 @@ export function BoardPage() {
           <EmptyUserState />
         )}
 
-        <BehaviorsSidebar board={board} onBehaviorClick={addBehavior} />
+        <BehaviorsSidebar
+          board={board}
+          onBehaviorClick={addBehavior}
+          usedBehaviorIds={marks.map((mark) => mark.behaviorId)}
+        />
 
         {exitOpen && (
           <ExitBoardDialog

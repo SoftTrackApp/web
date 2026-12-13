@@ -42,11 +42,25 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
   border: 1px dashed transparent;
   border-radius: 12px;
   transition:
     background-color 200ms,
     border-color 200ms;
+}
+
+.content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.content::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--gray-300);
 }
 
 .dragging {
@@ -87,6 +101,7 @@
 
 .behaviorItem {
   display: flex;
+  animation: behaviorIn 220ms ease-out;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -175,5 +190,17 @@
 
   .behaviorName {
     font-size: 16px;
+  }
+}
+
+@keyframes behaviorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

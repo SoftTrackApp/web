@@ -14,6 +14,22 @@
   display: flex;
   flex-direction: column;
   gap: 17px;
+  flex: 1;
+  min-height: 0;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+
+.behaviorsList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.behaviorsList::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--gray-300);
 }
 
 @media screen and (max-width: 1024px) {

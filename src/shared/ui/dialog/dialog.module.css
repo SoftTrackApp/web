@@ -1,5 +1,6 @@
 .wrapper {
   display: flex;
+  animation: backdropIn 160ms ease-out;
   align-items: center;
   justify-content: center;
   position: fixed;
@@ -14,6 +15,7 @@
 
 .dialog {
   position: relative;
+  animation: dialogIn 200ms ease-out;
   margin: auto;
   padding: 48px;
   background-color: var(--white);
@@ -26,4 +28,26 @@
 .dialogWide {
   padding: 0;
   max-width: 894px;
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
