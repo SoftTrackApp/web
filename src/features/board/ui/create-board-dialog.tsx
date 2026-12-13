@@ -43,6 +43,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
 
   const onSubmit: SubmitHandler<Inputs> = (data) => {
     setBoard.mutate({
+      id: `b${Date.now().toString(36)}`,
       name: data.name,
       users: [],
       groupId: data.group.value,

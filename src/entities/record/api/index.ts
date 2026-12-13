@@ -6,7 +6,6 @@ export const RecordApi = {
     try {
       const res = await client.get<RecordsResponse>(
         `/records/by-receiver/${receiverId}`,
-        { params: { page: 0, size: 1000 } },
       );
       return res.data;
     } catch {
@@ -18,7 +17,6 @@ export const RecordApi = {
     try {
       const res = await client.get<RecordsResponse>(
         `/records/by-receiver/${receiverId}/mine`,
-        { params: { page: 0, size: 1000 } },
       );
       return res.data;
     } catch {

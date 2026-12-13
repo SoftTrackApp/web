@@ -7,7 +7,6 @@ import { useBehaviorSets } from '@/entities/behavior-set';
 interface BehaviorsSidebarProps {
   board: Board;
   onBehaviorClick: (behaviorId: number) => void;
-  usedBehaviorIds: number[];
 }
 
 type Option = {
@@ -18,7 +17,6 @@ type Option = {
 export function BehaviorsSidebar({
   board,
   onBehaviorClick,
-  usedBehaviorIds,
 }: BehaviorsSidebarProps) {
   const setBehaviorSetId = BoardEntity.useSetBehaviorSetId();
 
@@ -58,7 +56,6 @@ export function BehaviorsSidebar({
           <BehaviorItem
             key={b.id}
             behavior={b}
-            added={usedBehaviorIds.includes(b.id)}
             onClick={() => onBehaviorClick(b.id)}
           />
         ))}

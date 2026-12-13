@@ -12,9 +12,7 @@
   line-height: 20px;
   color: var(--gray-800);
   cursor: pointer;
-  transition:
-    border-color 200ms,
-    opacity 200ms;
+  transition: border-color 200ms;
 }
 
 .behaviorItem:hover {
@@ -55,13 +53,4 @@
   .behaviorItem::after {
     display: none;
   }
-}
-
-.added {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.added:hover {
-  border-color: var(--gray-200);
 }
