@@ -2,7 +2,7 @@ export interface IRecord {
   id: number;
   title: string;
   behaviorId: number;
-  comment: string;
+  comment: string | null;
   createdAt: string;
 }
 

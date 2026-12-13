@@ -55,7 +55,7 @@ export function CommentsPopup({
 
   const startEdit = (record: IRecord) => {
     setEditing(record);
-    setValue(record.comment);
+    setValue(record.comment ?? '');
   };
 
   return (

@@ -28,7 +28,10 @@ export function SkillSidebar({
   const behaviors = useBehaviorStats(userId, skill.id);
   const records = useRecords({ receiverId: userId, isMine: isStudent });
 
-  const comments = records.data?.content.map((r) => r.comment) ?? [];
+  const comments =
+    records.data?.content
+      .map((r) => r.comment)
+      .filter((comment): comment is string => Boolean(comment?.trim())) ?? [];
 
   if (!records.data) return null;
 

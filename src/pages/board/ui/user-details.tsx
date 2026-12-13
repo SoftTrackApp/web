@@ -9,16 +9,16 @@ import type { IRecord } from '@/entities/record';
 import type { Board } from '@/entities/board';
 import type { User } from '@/entities/user';
 
-export interface BehaviorGroup {
+export interface BehaviorMark {
+  id: number;
   behaviorId: number;
-  records: IRecord[];
 }
 
 interface UserDetailsProps {
   board: Board;
   user: User;
   dragging: boolean;
-  behaviors: BehaviorGroup[];
+  marks: BehaviorMark[];
   behaviorNames: Map<number, string>;
   commentsFor: number | null;
   comments: IRecord[];
@@ -27,7 +27,7 @@ interface UserDetailsProps {
   onAddComment: (text: string) => Promise<void>;
   onEditComment: (record: IRecord, text: string) => Promise<void>;
   onDeleteComment: (record: IRecord) => void;
-  onDeleteBehavior: (behaviorId: number) => void;
+  onDeleteBehavior: (mark: BehaviorMark) => void;
 }
 
 function pluralBehaviors(count: number) {
@@ -46,7 +46,7 @@ export function UserDetails({
   board,
   user,
   dragging,
-  behaviors,
+  marks,
   behaviorNames,
   commentsFor,
   comments,
@@ -73,7 +73,7 @@ export function UserDetails({
         </div>
 
         <span className={classes.count}>
-          {behaviors.length} {pluralBehaviors(behaviors.length)}
+          {marks.length} {pluralBehaviors(marks.length)}
         </span>
       </div>
 
@@ -91,16 +91,16 @@ export function UserDetails({
               Перетащите карточку сюда
             </Typography>
           </div>
-        ) : behaviors.length ? (
+        ) : marks.length ? (
           <div className={classes.behaviorsList} role="list">
-            {behaviors.map(({ behaviorId }) => (
+            {marks.map((mark) => (
               <div
-                key={behaviorId}
+                key={mark.id}
                 className={classes.behaviorItem}
                 role="listitem"
               >
                 <span className={classes.behaviorName}>
-                  {behaviorNames.get(behaviorId) ?? 'Поведение'}
+                  {behaviorNames.get(mark.behaviorId) ?? 'Поведение'}
                 </span>
 
                 <div className={classes.actions}>
@@ -108,9 +108,10 @@ export function UserDetails({
                     type="button"
                     className={clsx(
                       classes.iconButton,
-                      commentsFor === behaviorId && classes.iconButtonActive,
+                      commentsFor === mark.behaviorId &&
+                        classes.iconButtonActive,
                     )}
-                    onClick={() => onCommentToggle(behaviorId)}
+                    onClick={() => onCommentToggle(mark.behaviorId)}
                     aria-label="Комментарии"
                   >
                     <MessageCircle size={16} />
@@ -122,7 +123,7 @@ export function UserDetails({
                     items={[
                       {
                         label: 'Удалить',
-                        onSelect: () => onDeleteBehavior(behaviorId),
+                        onSelect: () => onDeleteBehavior(mark),
                       },
                     ]}
                   />

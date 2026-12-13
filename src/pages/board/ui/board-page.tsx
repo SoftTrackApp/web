@@ -14,7 +14,7 @@ import {
 } from '@/entities/record';
 import { UsersSidebar } from './users-sidebar';
 import { EmptyUserState } from './empty-user-state';
-import { UserDetails } from './user-details';
+import { UserDetails, type BehaviorMark } from './user-details';
 import { BehaviorsSidebar } from './behaviors-sidebar';
 import { ExitBoardDialog } from './exit-board-dialog';
 
@@ -57,39 +57,41 @@ export function BoardPage() {
     return names;
   }, [behaviorSets.data]);
 
-  const behaviors = useMemo(() => {
+  const marks = useMemo(
+    () =>
+      (records.data?.content ?? []).filter(
+        (record) => !(record.comment ?? '').trim(),
+      ),
+    [records.data],
+  );
+
+  const commentsByBehavior = useMemo(() => {
     const grouped = new Map<number, IRecord[]>();
 
     records.data?.content.forEach((record) => {
+      if (!(record.comment ?? '').trim()) return;
+
       const items = grouped.get(record.behaviorId) ?? [];
       items.push(record);
       grouped.set(record.behaviorId, items);
     });
 
-    return Array.from(grouped, ([behaviorId, items]) => ({
-      behaviorId,
-      records: items,
-    }));
+    return grouped;
   }, [records.data]);
 
   const comments = useMemo(() => {
     if (commentsFor === null) return [];
 
-    return (
-      behaviors
-        .find((item) => item.behaviorId === commentsFor)
-        ?.records.filter((record) => record.comment.trim()) ?? []
-    );
-  }, [behaviors, commentsFor]);
+    return commentsByBehavior.get(commentsFor) ?? [];
+  }, [commentsByBehavior, commentsFor]);
 
   const addBehavior = useCallback(
     (behaviorId: number) => {
       if (!board || !selectedUser) return;
-      if (behaviors.some((item) => item.behaviorId === behaviorId)) return;
 
       createRecord.mutate({ title: board.name, behaviorId });
     },
-    [board, selectedUser, behaviors, createRecord],
+    [board, selectedUser, createRecord],
   );
 
   const onDragEnd = (e: DragEndEvent) => {
@@ -129,13 +131,15 @@ export function BoardPage() {
     deleteRecord.mutate(record.id);
   };
 
-  const removeBehavior = (behaviorId: number) => {
-    const item = behaviors.find((group) => group.behaviorId === behaviorId);
+  const removeBehavior = (mark: BehaviorMark) => {
+    deleteRecord.mutate(mark.id);
 
-    item?.records.forEach((record) => deleteRecord.mutate(record.id));
+    if (commentsFor === mark.behaviorId) {
+      const rest = marks.filter(
+        (item) => item.behaviorId === mark.behaviorId && item.id !== mark.id,
+      );
 
-    if (commentsFor === behaviorId) {
-      setCommentsFor(null);
+      if (!rest.length) setCommentsFor(null);
     }
   };
 
@@ -170,7 +174,7 @@ export function BoardPage() {
             board={board}
             user={selectedUser}
             dragging={dragging}
-            behaviors={behaviors}
+            marks={marks}
             behaviorNames={behaviorNames}
             commentsFor={commentsFor}
             comments={comments}
