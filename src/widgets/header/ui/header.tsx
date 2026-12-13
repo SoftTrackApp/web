@@ -11,6 +11,7 @@ const navLinks = [
   { name: 'Главная', to: '/', restricted: false },
   { name: 'Доска оценивания', to: '/board', restricted: true },
   { name: 'Статистика', to: '/dashboard', restricted: false },
+  { name: 'Метрики', to: '/metrics', restricted: true },
 ];
 
 export function Header() {

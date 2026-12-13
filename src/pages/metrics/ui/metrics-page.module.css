@@ -1,0 +1,246 @@
+.wrapper {
+  margin: 16px 80px 48px;
+  flex: 1;
+}
+
+.title {
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  margin-bottom: 24px;
+  color: var(--gray-700);
+}
+
+.state {
+  margin-top: 24px;
+  color: var(--gray-700);
+}
+
+.nsm {
+  display: flex;
+  gap: 32px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  border: 1px solid var(--purple-300);
+  border-radius: 16px;
+  background: var(--purple-25);
+}
+
+.nsmMain {
+  min-width: 280px;
+  flex: 1;
+}
+
+.nsmLabel {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--purple-600);
+}
+
+.nsmValue {
+  margin-bottom: 4px;
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.nsmTitle {
+  margin-bottom: 12px;
+  color: var(--gray-800);
+}
+
+.nsmFormula {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-600);
+}
+
+.nsmBreakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: 16px;
+  align-content: center;
+}
+
+.breakdownItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.breakdownLabel {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--gray-600);
+}
+
+.breakdownValue {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 24px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 2px 8px 0 var(--shadow);
+}
+
+.cardMissing {
+  background: var(--gray-50);
+}
+
+.cardLabel {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-700);
+}
+
+.cardValue {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.cardValueMissing {
+  color: var(--gray-400);
+}
+
+.cardHint {
+  color: var(--gray-800);
+}
+
+.cardFormula {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-600);
+}
+
+.cardMissingText {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-600);
+}
+
+.tableSection {
+  margin-bottom: 32px;
+}
+
+.tableTitle {
+  margin-bottom: 8px;
+}
+
+.tableNote {
+  max-width: 720px;
+  margin-bottom: 16px;
+  color: var(--gray-700);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.table th,
+.table td {
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 24px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--gray-800);
+  background: var(--gray-50);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.emptyCell {
+  color: var(--gray-500);
+}
+
+.gaps {
+  padding: 24px 28px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.gapsTitle {
+  margin-bottom: 12px;
+}
+
+.gapsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--gray-800);
+}
+
+.gapsList code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gray-50);
+  font-size: 14px;
+}
+
+@media screen and (max-width: 800px) {
+  .wrapper {
+    margin: 16px 32px 32px;
+  }
+
+  .nsm {
+    padding: 20px;
+  }
+
+  .nsmBreakdown {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+
+  .nsmValue {
+    font-size: 48px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .wrapper {
+    margin: 16px;
+  }
+}
