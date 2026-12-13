@@ -69,6 +69,17 @@
   border-color: var(--gray-400);
 }
 
+.inputReadonly {
+  border-color: var(--gray-200);
+  background: var(--gray-50);
+  color: var(--gray-600);
+  cursor: default;
+}
+
+.inputReadonly:focus {
+  border-color: var(--gray-200);
+}
+
 .row .input {
   flex: 1;
   min-width: 0;

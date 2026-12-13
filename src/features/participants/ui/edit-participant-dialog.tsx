@@ -20,12 +20,10 @@ export function EditParticipantDialog({
   participant,
   onClose,
 }: EditParticipantDialogProps) {
-  const [name, setName] = useState(
-    `${participant.firstName} ${participant.lastName}`,
-  );
-  const [login, setLogin] = useState(participant.login);
-  const [group, setGroup] = useState(participant.groups[0] ?? '');
   const [role, setRole] = useState<ParticipantRole>(participant.role);
+
+  const name = `${participant.firstName} ${participant.lastName}`;
+  const group = participant.groups[0] ?? 'Без группы';
 
   return (
     <Dialog onClose={onClose} className={classes.dialog}>
@@ -44,26 +42,26 @@ export function EditParticipantDialog({
 
       <div className={classes.form}>
         <input
-          className={classes.input}
+          className={clsx(classes.input, classes.inputReadonly)}
           value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Имя и фамилия"
+          readOnly
+          aria-readonly="true"
         />
 
         <div className={classes.row}>
           <input
-            className={classes.input}
-            value={login}
-            onChange={(event) => setLogin(event.target.value)}
-            placeholder="Логин"
+            className={clsx(classes.input, classes.inputReadonly)}
+            value={participant.login}
+            readOnly
+            aria-readonly="true"
           />
 
           {role === 'ученик' && (
             <input
-              className={classes.input}
+              className={clsx(classes.input, classes.inputReadonly)}
               value={group}
-              onChange={(event) => setGroup(event.target.value)}
-              placeholder="Группа"
+              readOnly
+              aria-readonly="true"
             />
           )}
         </div>
