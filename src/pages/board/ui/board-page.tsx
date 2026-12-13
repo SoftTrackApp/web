@@ -109,7 +109,11 @@ export function BoardPage() {
     (behaviorId: number) => {
       if (!board || !selectedUser) return;
 
-      createRecord.mutate({ title: board.id, behaviorId });
+      createRecord.mutate({
+        title: board.id,
+        boardId: board.id,
+        behaviorId,
+      });
     },
     [board, selectedUser, createRecord],
   );
@@ -132,6 +136,7 @@ export function BoardPage() {
 
     await createRecord.mutateAsync({
       title: board.id,
+      boardId: board.id,
       behaviorId: commentsFor,
       comment: text,
     });
@@ -144,6 +149,7 @@ export function BoardPage() {
       record,
       comment: text,
       title: board.id,
+      boardId: board.id,
     });
   };
 

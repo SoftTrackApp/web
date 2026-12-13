@@ -15,10 +15,12 @@ export interface RecordCreate {
   receiverId: string;
   behaviorId: number;
   comment?: string;
+  boardId?: string;
 }
 
 export interface RecordEdit {
   record: IRecord;
   comment: string;
   title: string;
+  boardId?: string;
 }

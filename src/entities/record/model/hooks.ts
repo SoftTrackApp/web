@@ -45,12 +45,13 @@ export function useEditRecord(receiverId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ record, comment, title }: RecordEdit) => {
+    mutationFn: async ({ record, comment, title, boardId }: RecordEdit) => {
       await RecordApi.createRecord({
         title,
         receiverId,
         behaviorId: record.behaviorId,
         comment,
+        boardId,
       });
       await RecordApi.deleteRecord(record.id);
     },

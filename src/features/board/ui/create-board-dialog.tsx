@@ -11,6 +11,7 @@ import { Select } from '@/shared/ui/select/select';
 import { BoardEntity } from '@/entities/board';
 import { useBehaviorSets } from '@/entities/behavior-set';
 import { useGroups } from '@/entities/group';
+import { createUuid } from '@/shared/lib/uuid';
 
 interface CreateBoardDialogProps {
   onClose?: () => void;
@@ -43,7 +44,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
 
   const onSubmit: SubmitHandler<Inputs> = (data) => {
     setBoard.mutate({
-      id: `b${Date.now().toString(36)}`,
+      id: createUuid(),
       name: data.name,
       users: [],
       groupId: data.group.value,
