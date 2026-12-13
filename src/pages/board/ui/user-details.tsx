@@ -1,13 +1,23 @@
 import classes from './user-details.module.css';
 import clsx from 'clsx';
+import { useEffect, useState } from 'react';
 import { useDroppable } from '@dnd-kit/react';
-import { ClipboardCheck, MessageCircle, MoreVertical, Plus } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  MessageCircle,
+  MoreVertical,
+  Plus,
+} from 'lucide-react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { Dropdown } from '@/shared/ui/dropdown';
 import { CommentsPopup } from './comments-popup';
 import type { IRecord } from '@/entities/record';
 import type { Board } from '@/entities/board';
 import type { User } from '@/entities/user';
+
+const PAGE_SIZE = 10;
 
 export interface BehaviorMark {
   id: number;
@@ -59,6 +69,19 @@ export function UserDetails({
 }: UserDetailsProps) {
   const { ref } = useDroppable({ id: 'droppable' });
 
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    setPage(0);
+  }, [user.id, board.id]);
+
+  const totalPages = Math.max(1, Math.ceil(marks.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const pageMarks = marks.slice(
+    currentPage * PAGE_SIZE,
+    currentPage * PAGE_SIZE + PAGE_SIZE,
+  );
+
   return (
     <section className={classes.middleSection}>
       <div className={classes.userInfo}>
@@ -93,7 +116,7 @@ export function UserDetails({
           </div>
         ) : marks.length ? (
           <div className={classes.behaviorsList} role="list">
-            {marks.map((mark) => (
+            {pageMarks.map((mark) => (
               <div
                 key={mark.id}
                 className={classes.behaviorItem}
@@ -158,6 +181,34 @@ export function UserDetails({
           />
         )}
       </div>
+
+      {!dragging && totalPages > 1 && (
+        <div className={classes.pagination}>
+          <button
+            type="button"
+            className={classes.pageButton}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={currentPage === 0}
+            aria-label="Предыдущая страница"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <span className={classes.pageInfo}>
+            {currentPage + 1} / {totalPages}
+          </span>
+
+          <button
+            type="button"
+            className={classes.pageButton}
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={currentPage === totalPages - 1}
+            aria-label="Следующая страница"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
