@@ -8,8 +8,89 @@
 }
 
 .subtitle {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   color: var(--gray-700);
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: 24px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition:
+    border-color 200ms,
+    background-color 200ms,
+    color 200ms;
+}
+
+.preset:hover {
+  border-color: var(--purple-300);
+}
+
+.presetActive {
+  border-color: var(--purple-300);
+  background: var(--purple-50);
+  color: var(--purple-600);
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--gray-700);
+}
+
+.rangeLabel {
+  color: var(--gray-600);
+}
+
+.dateInput {
+  padding: 7px 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--purple-300);
+}
+
+.rangeDash {
+  color: var(--gray-500);
+}
+
+.period {
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--gray-600);
 }
 
 .state {
@@ -194,33 +275,6 @@
   color: var(--gray-500);
 }
 
-.gaps {
-  padding: 24px 28px;
-  border: 1px solid var(--gray-200);
-  border-radius: 12px;
-  background: var(--white);
-}
-
-.gapsTitle {
-  margin-bottom: 12px;
-}
-
-.gapsList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding-left: 20px;
-  color: var(--gray-800);
-}
-
-.gapsList code {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--gray-50);
-  font-size: 14px;
-}
-
 @media screen and (max-width: 800px) {
   .wrapper {
     margin: 16px 32px 32px;
@@ -242,5 +296,14 @@
 @media screen and (max-width: 720px) {
   .wrapper {
     margin: 16px;
+  }
+
+  .picker {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .range {
+    width: 100%;
   }
 }

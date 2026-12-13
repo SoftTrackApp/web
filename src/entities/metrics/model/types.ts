@@ -7,24 +7,21 @@ export interface MetricsRecord extends IRecord {
 export interface ParticipantMetrics {
   id: string;
   name: string;
-  marksWeek: number;
-  marksTwoWeeks: number;
-  sessionsWeek: number;
-  sessionsTwoWeeks: number;
+  marks: number;
+  sessions: number;
+  marksPerWeek: number;
+  sessionsPerWeek: number;
 }
 
 export interface MetricsSummary {
   participants: number;
-  activeWeek: number;
-  activeTwoWeeks: number;
-  marksWeek: number;
-  marksTwoWeeks: number;
-  sessionsWeek: number;
-  sessionsTwoWeeks: number;
+  active: number;
+  marks: number;
+  sessions: number;
   nsm: number;
   frequency: number;
-  depthWeek: number;
-  depthTwoWeeks: number;
+  depth: number;
   markedShare: number;
+  weeks: number;
   rows: ParticipantMetrics[];
 }

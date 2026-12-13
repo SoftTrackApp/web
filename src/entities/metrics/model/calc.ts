@@ -6,13 +6,8 @@ import type {
 } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
-const WEEK = 7 * DAY;
-const TWO_WEEKS = 14 * DAY;
 
 const isMark = (record: MetricsRecord) => !(record.comment ?? '').trim();
-
-const isFresh = (record: MetricsRecord, period: number, now: number) =>
-  now - new Date(record.createdAt).getTime() <= period;
 
 const countSessions = (records: MetricsRecord[]) =>
   new Set(records.map((record) => record.title)).size;
@@ -23,56 +18,50 @@ const countActive = (records: MetricsRecord[]) =>
 export function computeMetrics(
   users: User[],
   records: MetricsRecord[],
-  now = Date.now(),
+  from: number,
+  to: number,
 ): MetricsSummary {
-  const marks = records.filter(isMark);
-  const marksWeek = marks.filter((record) => isFresh(record, WEEK, now));
-  const marksTwoWeeks = marks.filter((record) =>
-    isFresh(record, TWO_WEEKS, now),
-  );
+  const days = Math.max(1, Math.ceil((to - from) / DAY));
+  const weeks = days / 7;
 
-  const sessionsWeek = countSessions(marksWeek);
-  const sessionsTwoWeeks = countSessions(marksTwoWeeks);
-  const activeWeek = countActive(marksWeek);
-  const activeTwoWeeks = countActive(marksTwoWeeks);
+  const marks = records
+    .filter(isMark)
+    .filter((record) => {
+      const time = new Date(record.createdAt).getTime();
+      return time >= from && time <= to;
+    });
+
+  const sessions = countSessions(marks);
+  const active = countActive(marks);
   const participants = users.length;
 
   const rows: ParticipantMetrics[] = users
     .map((user) => {
-      const ownWeek = marksWeek.filter((record) => record.userId === user.id);
-      const ownTwoWeeks = marksTwoWeeks.filter(
-        (record) => record.userId === user.id,
-      );
+      const own = marks.filter((record) => record.userId === user.id);
 
       return {
         id: user.id,
         name: `${user.fName} ${user.lName}`.trim(),
-        marksWeek: ownWeek.length,
-        marksTwoWeeks: ownTwoWeeks.length,
-        sessionsWeek: countSessions(ownWeek),
-        sessionsTwoWeeks: countSessions(ownTwoWeeks),
+        marks: own.length,
+        sessions: countSessions(own),
+        marksPerWeek: own.length / weeks,
+        sessionsPerWeek: countSessions(own) / weeks,
       };
     })
     .sort(
-      (a, b) =>
-        b.marksTwoWeeks - a.marksTwoWeeks || a.name.localeCompare(b.name, 'ru'),
+      (a, b) => b.marks - a.marks || a.name.localeCompare(b.name, 'ru'),
     );
 
   return {
     participants,
-    activeWeek,
-    activeTwoWeeks,
-    marksWeek: marksWeek.length,
-    marksTwoWeeks: marksTwoWeeks.length,
-    sessionsWeek,
-    sessionsTwoWeeks,
-    nsm: participants ? marksTwoWeeks.length / participants : 0,
-    frequency: activeTwoWeeks ? sessionsTwoWeeks / activeTwoWeeks : 0,
-    depthWeek: sessionsWeek ? marksWeek.length / sessionsWeek : 0,
-    depthTwoWeeks: sessionsTwoWeeks
-      ? marksTwoWeeks.length / sessionsTwoWeeks
-      : 0,
-    markedShare: participants ? (activeWeek / participants) * 100 : 0,
+    active,
+    marks: marks.length,
+    sessions,
+    nsm: participants ? marks.length / participants : 0,
+    frequency: active ? sessions / active : 0,
+    depth: sessions ? marks.length / sessions : 0,
+    markedShare: participants ? (active / participants) * 100 : 0,
+    weeks,
     rows,
   };
 }

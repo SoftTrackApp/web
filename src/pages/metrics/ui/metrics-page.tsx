@@ -1,18 +1,41 @@
 import classes from './metrics-page.module.css';
 import clsx from 'clsx';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { useUsers } from '@/entities/user';
 import { computeMetrics, useMetricsRecords } from '@/entities/metrics';
 
+const DAY = 24 * 60 * 60 * 1000;
+
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+});
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+const toInput = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+const startOfDay = (value: string) =>
+  new Date(`${value}T00:00:00`).getTime();
+
+const endOfDay = (value: string) =>
+  new Date(`${value}T23:59:59.999`).getTime();
+
+const presets = [
+  { label: 'Неделя', days: 7 },
+  { label: '2 недели', days: 14 },
+  { label: '30 дней', days: 30 },
+];
 
 interface MetricCardProps {
   label: string;
   value?: string;
   hint?: string;
   formula?: string;
-  missing?: string;
+  missing?: boolean;
 }
 
 function MetricCard({ label, value, hint, formula, missing }: MetricCardProps) {
@@ -25,7 +48,9 @@ function MetricCard({ label, value, hint, formula, missing }: MetricCardProps) {
           <span className={clsx(classes.cardValue, classes.cardValueMissing)}>
             —
           </span>
-          <Typography className={classes.cardMissingText}>{missing}</Typography>
+          <Typography className={classes.cardMissingText}>
+            Нет данных на бэкенде
+          </Typography>
         </>
       ) : (
         <>
@@ -41,18 +66,55 @@ function MetricCard({ label, value, hint, formula, missing }: MetricCardProps) {
 }
 
 export function MetricsPage() {
+  const today = toInput(new Date());
+
+  const [from, setFrom] = useState(() =>
+    toInput(new Date(Date.now() - 13 * DAY)),
+  );
+  const [to, setTo] = useState(() => today);
+  const [preset, setPreset] = useState<number | null>(14);
+
   const users = useUsers();
   const records = useMetricsRecords(users.data);
 
   const metrics = useMemo(
     () =>
-      users.data ? computeMetrics(users.data, records.data ?? []) : null,
-    [users.data, records.data],
+      users.data
+        ? computeMetrics(
+            users.data,
+            records.data ?? [],
+            startOfDay(from),
+            endOfDay(to),
+          )
+        : null,
+    [users.data, records.data, from, to],
   );
 
+  const setPresetDays = (days: number) => {
+    const end = new Date();
+    const start = new Date(Date.now() - (days - 1) * DAY);
+
+    setPreset(days);
+    setFrom(toInput(start));
+    setTo(toInput(end));
+  };
+
+  const changeFrom = (value: string) => {
+    setPreset(null);
+    setFrom(value);
+
+    if (value > to) setTo(value);
+  };
+
+  const changeTo = (value: string) => {
+    setPreset(null);
+    setTo(value);
+
+    if (value < from) setFrom(value);
+  };
+
   const isPending =
-    users.isPending ||
-    (!!users.data?.length && records.isPending);
+    users.isPending || (!!users.data?.length && records.isPending);
   const isError = users.isError || records.isError;
 
   return (
@@ -64,8 +126,53 @@ export function MetricsPage() {
       </Typography>
 
       <Typography className={classes.subtitle}>
-        Период: последние 14 дней для NSM и 7 дней для недельных метрик.
-        Источник — отметки на доске оценивания.
+        Метрики считаются по отметкам на доске оценивания за выбранный период.
+      </Typography>
+
+      <div className={classes.picker}>
+        <div className={classes.presets}>
+          {presets.map((item) => (
+            <button
+              key={item.days}
+              type="button"
+              className={clsx(
+                classes.preset,
+                preset === item.days && classes.presetActive,
+              )}
+              onClick={() => setPresetDays(item.days)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className={classes.range}>
+          <span className={classes.rangeLabel}>Период</span>
+
+          <input
+            type="date"
+            className={classes.dateInput}
+            value={from}
+            max={to}
+            onChange={(e) => changeFrom(e.target.value)}
+          />
+
+          <span className={classes.rangeDash}>—</span>
+
+          <input
+            type="date"
+            className={classes.dateInput}
+            value={to}
+            min={from}
+            max={today}
+            onChange={(e) => changeTo(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <Typography className={classes.period}>
+        {dateFormat.format(startOfDay(from))} —{' '}
+        {dateFormat.format(endOfDay(to))}
       </Typography>
 
       {isPending && (
@@ -83,28 +190,30 @@ export function MetricsPage() {
         <>
           <section className={classes.nsm}>
             <div className={classes.nsmMain}>
-              <span className={classes.nsmLabel}>NSM · две недели</span>
+              <span className={classes.nsmLabel}>NSM · выбранный период</span>
 
-              <div className={classes.nsmValue}>{number.format(metrics.nsm)}</div>
+              <div className={classes.nsmValue}>
+                {number.format(metrics.nsm)}
+              </div>
 
               <Typography className={classes.nsmTitle}>
-                Среднее количество отметок на одного участника
+                Среднее количество отметок на одного участника за период
               </Typography>
 
               <Typography className={classes.nsmFormula}>
                 активные × частота × глубина / участников ={' '}
-                {metrics.activeTwoWeeks} × {number.format(metrics.frequency)} ×{' '}
-                {number.format(metrics.depthTwoWeeks)} / {metrics.participants}
+                {metrics.active} × {number.format(metrics.frequency)} ×{' '}
+                {number.format(metrics.depth)} / {metrics.participants}
               </Typography>
             </div>
 
             <div className={classes.nsmBreakdown}>
               <div className={classes.breakdownItem}>
                 <span className={classes.breakdownLabel}>
-                  Активные за 2 недели
+                  Активные за период
                 </span>
                 <span className={classes.breakdownValue}>
-                  {metrics.activeTwoWeeks}
+                  {metrics.active}
                 </span>
               </div>
 
@@ -122,7 +231,7 @@ export function MetricsPage() {
                   Глубина, отметок за сессию
                 </span>
                 <span className={classes.breakdownValue}>
-                  {number.format(metrics.depthTwoWeeks)}
+                  {number.format(metrics.depth)}
                 </span>
               </div>
 
@@ -138,37 +247,37 @@ export function MetricsPage() {
           <div className={classes.grid}>
             <MetricCard
               label="Ширина — доля активных преподавателей"
-              missing="Бэкенд не отдаёт роль пользователя и автора отметки, поэтому выделить преподавателей нельзя."
+              missing
             />
 
             <MetricCard
-              label="Частота — сессий на активного преподавателя (неделя)"
-              missing="Нужен автор записи: сейчас отметка не хранит, какой преподаватель её поставил."
+              label="Частота — сессий на активного преподавателя"
+              missing
             />
 
             <MetricCard
-              label="Глубина — отметок за сессию (неделя)"
-              value={number.format(metrics.depthWeek)}
-              hint={`${metrics.marksWeek} отметок на ${metrics.sessionsWeek} сессий`}
-              formula="отметки за неделю / сессии за неделю"
+              label="Глубина — отметок за сессию"
+              value={number.format(metrics.depth)}
+              hint={`${metrics.marks} отметок на ${metrics.sessions} сессий`}
+              formula="отметки / сессии за период"
             />
 
             <MetricCard
               label="Возвращение преподавателей на 4-й неделе"
-              missing="Нет когорт и даты старта: бэкенд не хранит принадлежность преподавателя к исходной когорте."
+              missing
             />
 
             <MetricCard
-              label="Доля отмеченных участников (неделя)"
+              label="Доля отмеченных участников"
               value={`${number.format(metrics.markedShare)}%`}
-              hint={`${metrics.activeWeek} из ${metrics.participants} участников`}
+              hint={`${metrics.active} из ${metrics.participants} участников`}
               formula="участники с отметками / все участники × 100%"
             />
 
             <MetricCard
-              label="Сессии с отметками (неделя)"
-              value={number.format(metrics.sessionsWeek)}
-              hint={`${metrics.marksWeek} отметок за неделю`}
+              label="Сессии с отметками"
+              value={number.format(metrics.sessions)}
+              hint={`${metrics.marks} отметок за период`}
               formula="уникальные доски, где ставили отметки"
             />
           </div>
@@ -179,9 +288,8 @@ export function MetricsPage() {
             </Typography>
 
             <Typography className={classes.tableNote}>
-              В среднем за неделю по последним двум неделям. Курс (1–2) не
-              выделяется: бэкенд не хранит курс участника. Колонка наборов
-              поведений пустая — нет автора и даты создания набора.
+              Средние в неделю по выбранному периоду. Колонка наборов поведений
+              пустая — бэкенд не хранит автора и дату создания набора.
             </Typography>
 
             <div className={classes.tableWrapper}>
@@ -200,8 +308,8 @@ export function MetricsPage() {
                     metrics.rows.map((row) => (
                       <tr key={row.id}>
                         <td>{row.name}</td>
-                        <td>{number.format(row.sessionsTwoWeeks / 2)}</td>
-                        <td>{number.format(row.marksTwoWeeks / 2)}</td>
+                        <td>{number.format(row.sessionsPerWeek)}</td>
+                        <td>{number.format(row.marksPerWeek)}</td>
                         <td className={classes.emptyCell}>—</td>
                       </tr>
                     ))
@@ -215,42 +323,6 @@ export function MetricsPage() {
                 </tbody>
               </table>
             </div>
-          </section>
-
-          <section className={classes.gaps}>
-            <Typography variant="h3" className={classes.gapsTitle}>
-              Чего не хватает на бэкенде
-            </Typography>
-
-            <ul className={classes.gapsList}>
-              <li>
-                <b>Роль пользователя</b> (студент / преподаватель) в{' '}
-                <code>/groups/:id/users</code> — без неё не выделить
-                преподавателей и студентов курса.
-              </li>
-              <li>
-                <b>Автор отметки</b> (<code>creatorId</code>) в{' '}
-                <code>/records/by-receiver/:id</code> — для ширины, частоты на
-                преподавателя и таблицы по преподавателям.
-              </li>
-              <li>
-                <b>Сущность доски (сессии)</b> с id, автором и датой — сейчас
-                сессия восстанавливается по полю <code>title</code>, которое
-                пишет сам фронт.
-              </li>
-              <li>
-                <b>Курс и когорта</b> (1–2 курс, дата старта) — для NSM по 1–2
-                курсу, доли отмеченных и возврата на 4-й неделе.
-              </li>
-              <li>
-                <b>Автор и дата создания набора поведений</b> — для
-                «наборов в неделю».
-              </li>
-              <li>
-                <b>Серверные агрегаты метрик</b> — иначе фронт делает отдельный
-                запрос по каждому участнику.
-              </li>
-            </ul>
           </section>
         </>
       )}
