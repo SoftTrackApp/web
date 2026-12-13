@@ -15,6 +15,7 @@ import {
 import { UsersSidebar } from './users-sidebar';
 import { EmptyUserState } from './empty-user-state';
 import { UserDetails, type BehaviorMark } from './user-details';
+import { useSession } from '@/features/session';
 import { BehaviorsSidebar } from './behaviors-sidebar';
 import { ExitBoardDialog } from './exit-board-dialog';
 
@@ -33,9 +34,22 @@ export function BoardPage() {
 
   const board = data?.currentBoard ?? null;
 
+  const session = useSession();
+
+  const boardForSidebar = useMemo(
+    () =>
+      board
+        ? {
+            ...board,
+            users: board.users.filter((u) => u.id !== session.data?.id),
+          }
+        : null,
+    [board, session.data?.id],
+  );
+
   const selectedUser = useMemo(() => {
-    if (!board || !selectedUserId) return null;
-    return board.users.find((u) => u.id === selectedUserId) ?? null;
+    if (!boardForSidebar || !selectedUserId) return null;
+    return boardForSidebar.users.find((u) => u.id === selectedUserId) ?? null;
   }, [board, selectedUserId]);
 
   const receiverId = selectedUser?.id ?? '';
@@ -160,7 +174,7 @@ export function BoardPage() {
         <title>Доска оценивания - SoftTrack</title>
 
         <UsersSidebar
-          board={board}
+          board={boardForSidebar ?? board}
           selectedUser={selectedUser}
           onUserSelect={(user) => {
             setSelectedUserId(user.id);

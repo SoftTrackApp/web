@@ -25,6 +25,11 @@ export function CommentsPopup({
   const [editing, setEditing] = useState<IRecord | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [editing]);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -87,6 +92,7 @@ export function CommentsPopup({
 
       <div className={classes.inputWrapper}>
         <input
+          ref={inputRef}
           className={classes.input}
           placeholder="Введите комментарий"
           value={value}

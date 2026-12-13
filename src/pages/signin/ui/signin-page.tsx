@@ -46,10 +46,13 @@ export function SigninPage() {
       <form
         className={classes.form}
         onSubmit={handleSubmit((data) =>
-          login.mutate(data, {
-            onError: () =>
-              setError('root', { message: session.error?.message }),
-          }),
+          login.mutate(
+            { login: data.login.trim(), password: data.password },
+            {
+              onError: (error) =>
+                setError('root', { message: error.message }),
+            },
+          ),
         )}
       >
         <div className={classes.field}>
