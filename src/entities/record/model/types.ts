@@ -1,6 +1,7 @@
 export interface IRecord {
   id: number;
   title: string;
+  creatorId?: string | null;
   behaviorId: number;
   comment: string | null;
   createdAt: string;
@@ -15,12 +16,12 @@ export interface RecordCreate {
   receiverId: string;
   behaviorId: number;
   comment?: string;
-  boardId?: string;
+  sessionId?: string;
 }
 
 export interface RecordEdit {
   record: IRecord;
   comment: string;
   title: string;
-  boardId?: string;
+  sessionId?: string;
 }

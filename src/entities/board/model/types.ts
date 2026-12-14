@@ -5,7 +5,6 @@ export interface Board {
   name: string;
   users: User[];
   behaviorSetId: number;
-  groupId: number;
   groupName: string;
 }
 

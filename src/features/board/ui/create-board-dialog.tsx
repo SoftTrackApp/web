@@ -21,7 +21,7 @@ type Inputs = {
   name: string;
   group: {
     label: string;
-    value: number;
+    value: string;
   };
   behaviorSet: {
     label: string;
@@ -47,8 +47,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
       id: createUuid(),
       name: data.name,
       users: [],
-      groupId: data.group.value,
-      groupName: data.group.label,
+      groupName: data.group.value,
       behaviorSetId: data.behaviorSet.value,
     });
   };
@@ -95,7 +94,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
                 onChange={field.onChange}
                 options={groups.data.map((group) => ({
                   label: group.name,
-                  value: group.id,
+                  value: group.name,
                 }))}
               />
             )}

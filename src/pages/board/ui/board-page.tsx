@@ -54,7 +54,7 @@ export function BoardPage() {
 
   const receiverId = selectedUser?.id ?? '';
 
-  const records = useRecords({ receiverId });
+  const records = useRecords({ receiverId, isMine: true });
   const createRecord = useCreateRecord(receiverId);
   const deleteRecord = useDeleteRecord(receiverId);
   const editRecord = useEditRecord(receiverId);
@@ -111,7 +111,7 @@ export function BoardPage() {
 
       createRecord.mutate({
         title: board.id,
-        boardId: board.id,
+        sessionId: board.id,
         behaviorId,
       });
     },
@@ -136,7 +136,7 @@ export function BoardPage() {
 
     await createRecord.mutateAsync({
       title: board.id,
-      boardId: board.id,
+      sessionId: board.id,
       behaviorId: commentsFor,
       comment: text,
     });
@@ -149,7 +149,7 @@ export function BoardPage() {
       record,
       comment: text,
       title: board.id,
-      boardId: board.id,
+      sessionId: board.id,
     });
   };
 

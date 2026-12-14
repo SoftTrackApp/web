@@ -23,8 +23,12 @@ const sortOptions: Option[] = [
 export function DashboardPage() {
   const session = useSession();
 
+  const canViewAll =
+    session.data?.role === 'методист' ||
+    session.data?.role === 'администратор';
+
   const [user, setUser] = useState<Option | null>(
-    session.data && session.data.role === 'студент'
+    session.data && !canViewAll
       ? {
           label: `${session.data.lastName} ${session.data.firstName}`,
           value: session.data.id,
@@ -40,7 +44,7 @@ export function DashboardPage() {
   const totalRates =
     softskillStats.data?.reduce((sum, s) => sum + s.totalCount, 0) ?? 0;
 
-  const users = useUsers();
+  const users = useUsers({ enabled: canViewAll });
 
   const sortedSkills = useMemo(() => {
     if (!softskillStats.data) return [];
@@ -78,7 +82,7 @@ export function DashboardPage() {
         Статистика
       </Typography>
 
-      {session.data.role !== 'студент' && (
+      {canViewAll && (
         <div className={classes.filters}>
           <Select
             placeholder="Выберите ученика"
@@ -121,7 +125,7 @@ export function DashboardPage() {
           userId={user?.value || ''}
           skill={skill}
           onClose={() => setSkill(null)}
-          isStudent={session.data.role === 'студент'}
+          isMine={!canViewAll}
         />
       )}
     </div>

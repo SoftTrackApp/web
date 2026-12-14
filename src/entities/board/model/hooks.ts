@@ -28,7 +28,7 @@ export function useSetBoard() {
       boardState = { currentBoard: board, usersError: null };
 
       try {
-        const users = await GroupApi.fetchGroupUsers(board.groupId);
+        const users = await GroupApi.fetchGroupUsers(board.groupName);
 
         boardState = { currentBoard: { ...board, users }, usersError: null };
       } catch (err) {

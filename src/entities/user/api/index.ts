@@ -1,29 +1,15 @@
 import { client } from '@/shared/api/client';
 import type { User } from '../model/types';
 
-interface GroupResponse {
-  id: number;
-  name: string;
-}
-
 export const UserApi = {
   fetchUsers: async () => {
     try {
-      const groups = await client.get<GroupResponse[]>('/groups');
+      const res = await client.get<User[]>('/users/all');
+      const unique = new Map<string, User>();
 
-      const lists = await Promise.all(
-        groups.data.map((group) =>
-          client.get<User[]>(`/groups/${group.id}/users`),
-        ),
-      );
+      res.data.forEach((user) => unique.set(user.id, user));
 
-      const users = new Map<string, User>();
-
-      lists.forEach((list) => {
-        list.data.forEach((user) => users.set(user.id, user));
-      });
-
-      return [...users.values()];
+      return [...unique.values()];
     } catch {
       throw new Error('UNKNOWN_ERROR');
     }
