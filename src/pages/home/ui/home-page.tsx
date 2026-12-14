@@ -5,12 +5,14 @@ import { ChartBarBig, ClipboardCheck, LibraryBig, Users } from 'lucide-react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { CreateBoardDialog } from '@/features/board';
 import { ActionCard } from './action-card';
-import { useSession } from '@/features/session';
+import { can, useSession } from '@/features/session';
 
 export function HomePage() {
   const [showBoardDialog, setShowBoardDialog] = useState(false);
 
   const session = useSession();
+
+  const role = session.data?.role;
 
   return (
     <div className={classes.wrapper}>
@@ -19,7 +21,7 @@ export function HomePage() {
       </Typography>
 
       <div className={classes.cards}>
-        {session.data?.role !== 'студент' && (
+        {can(role, 'evaluate') && (
           <Link to="/board">
             <ActionCard
               title="Доска оценивания"
@@ -37,7 +39,7 @@ export function HomePage() {
           />
         </Link>
 
-        {session.data?.role !== 'студент' && (
+        {can(role, 'groups') && (
           <Link to="/participants">
             <ActionCard
               title="Управление участниками"
@@ -47,7 +49,7 @@ export function HomePage() {
           </Link>
         )}
 
-        {session.data?.role !== 'студент' && (
+        {can(role, 'skills') && (
           <Link to="/skills">
             <ActionCard
               title="Библиотека навыков"

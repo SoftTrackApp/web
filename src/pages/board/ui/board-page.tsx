@@ -15,7 +15,8 @@ import {
 import { UsersSidebar } from './users-sidebar';
 import { EmptyUserState } from './empty-user-state';
 import { UserDetails, type BehaviorMark } from './user-details';
-import { useSession } from '@/features/session';
+import { can, useSession } from '@/features/session';
+import { AccessDenied } from '@/shared/ui/access-denied/access-denied';
 import { BehaviorsSidebar } from './behaviors-sidebar';
 import { ExitBoardDialog } from './exit-board-dialog';
 
@@ -178,6 +179,12 @@ export function BoardPage() {
   const toggleComments = (behaviorId: number) => {
     setCommentsFor((current) => (current === behaviorId ? null : behaviorId));
   };
+
+  if (!session.isPending && !can(session.data?.role, 'evaluate')) {
+    return (
+      <AccessDenied text="Доска оценивания доступна администратору, методисту и аудитору." />
+    );
+  }
 
   if (!board) {
     return <CreateBoardDialog onClose={() => navigate('/')} />;

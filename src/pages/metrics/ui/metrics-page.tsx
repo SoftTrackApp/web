@@ -5,7 +5,7 @@ import { Typography } from '@/shared/ui/typography/typography';
 import { useUsers } from '@/entities/user';
 import { computeMetrics, useMetricsRecords } from '@/entities/metrics';
 import type { CourseStats } from '@/entities/metrics';
-import { useSession } from '@/features/session';
+import { can, useSession } from '@/features/session';
 import { Area, Bars, Ring } from './charts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -98,7 +98,7 @@ export function MetricsPage() {
   const [to, setTo] = useState(() => today);
   const [preset, setPreset] = useState<number | null>(14);
 
-  const canView = session.data?.role === 'администратор';
+  const canView = can(session.data?.role, 'metrics');
 
   const users = useUsers({ enabled: canView });
   const records = useMetricsRecords(canView ? users.data : undefined);
@@ -152,49 +152,51 @@ export function MetricsPage() {
       <div className={classes.head}>
         <Typography variant="h2">Метрики</Typography>
 
-        <div className={classes.controls}>
-          <div className={classes.presets}>
-            {presets.map((item) => (
-              <button
-                key={item.days}
-                type="button"
-                className={clsx(
-                  classes.preset,
-                  preset === item.days && classes.presetActive,
-                )}
-                onClick={() => setPresetDays(item.days)}
-              >
-                {item.label}
-              </button>
-            ))}
+        {canView && (
+          <div className={classes.controls}>
+            <div className={classes.presets}>
+              {presets.map((item) => (
+                <button
+                  key={item.days}
+                  type="button"
+                  className={clsx(
+                    classes.preset,
+                    preset === item.days && classes.presetActive,
+                  )}
+                  onClick={() => setPresetDays(item.days)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className={classes.range}>
+              <input
+                type="date"
+                className={classes.dateInput}
+                value={from}
+                max={to}
+                onChange={(e) => changeFrom(e.target.value)}
+              />
+
+              <span className={classes.rangeDash}>—</span>
+
+              <input
+                type="date"
+                className={classes.dateInput}
+                value={to}
+                min={from}
+                max={today}
+                onChange={(e) => changeTo(e.target.value)}
+              />
+            </div>
           </div>
-
-          <div className={classes.range}>
-            <input
-              type="date"
-              className={classes.dateInput}
-              value={from}
-              max={to}
-              onChange={(e) => changeFrom(e.target.value)}
-            />
-
-            <span className={classes.rangeDash}>—</span>
-
-            <input
-              type="date"
-              className={classes.dateInput}
-              value={to}
-              min={from}
-              max={today}
-              onChange={(e) => changeTo(e.target.value)}
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {!canView && !session.isPending && (
         <Typography className={classes.state}>
-          Метрики доступны администратору.
+          Метрики доступны администратору и методисту.
         </Typography>
       )}
 

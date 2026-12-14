@@ -1,4 +1,4 @@
-type Role = 'студент' | 'аудитор' | 'методист' | 'администратор';
+export type Role = 'студент' | 'аудитор' | 'методист' | 'администратор';
 
 export interface Session {
   id: string;

@@ -7,7 +7,7 @@ import { useSoftskillStats, type SoftskillStat } from '@/entities/statistics';
 import { SkillCard } from './skill-card';
 import { SkillSidebar } from './skill-sidebar';
 import { useUsers } from '@/entities/user';
-import { useSession } from '@/features/session';
+import { can, useSession } from '@/features/session';
 
 type Option = {
   label: string;
@@ -23,9 +23,7 @@ const sortOptions: Option[] = [
 export function DashboardPage() {
   const session = useSession();
 
-  const canViewAll =
-    session.data?.role === 'методист' ||
-    session.data?.role === 'администратор';
+  const canViewAll = can(session.data?.role, 'allDashboards');
 
   const [user, setUser] = useState<Option | null>(
     session.data && !canViewAll

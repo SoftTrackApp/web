@@ -1,0 +1,18 @@
+.wrapper {
+  margin: 24px 80px 48px;
+  flex: 1;
+}
+
+.title {
+  margin-bottom: 12px;
+}
+
+.text {
+  color: var(--gray-600);
+}
+
+@media screen and (max-width: 800px) {
+  .wrapper {
+    margin: 24px 32px 48px;
+  }
+}

@@ -5,13 +5,13 @@ import { Button } from '@/shared/ui/button/button';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { BoardEntity } from '@/entities/board';
-import { useSession, useLogout } from '@/features/session';
+import { can, useSession, useLogout } from '@/features/session';
 
 const navLinks = [
-  { name: 'Главная', to: '/', restricted: false },
-  { name: 'Доска оценивания', to: '/board', restricted: true },
-  { name: 'Статистика', to: '/dashboard', restricted: false },
-];
+  { name: 'Главная', to: '/', permission: null },
+  { name: 'Доска оценивания', to: '/board', permission: 'evaluate' },
+  { name: 'Статистика', to: '/dashboard', permission: 'selfDashboard' },
+] as const;
 
 export function Header() {
   const { data: board } = BoardEntity.useBoard();
@@ -21,7 +21,7 @@ export function Header() {
 
   const logout = useLogout();
 
-  const isAdmin = session.data?.role === 'администратор';
+  const isMetrics = can(session.data?.role, 'metrics');
 
   const [open, setOpen] = useState(false);
 
@@ -30,7 +30,7 @@ export function Header() {
       <nav className={classes.nav}>
         {navLinks.map(
           (link) =>
-            (!link.restricted || session.data?.role !== 'студент') && (
+            (!link.permission || can(session.data?.role, link.permission)) && (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -44,7 +44,7 @@ export function Header() {
         )}
 
         <div className={classes.buttons}>
-          {isAdmin && (
+          {isMetrics && (
             <NavLink
               to="/metrics"
               className={({ isActive }) =>
@@ -78,7 +78,7 @@ export function Header() {
         <nav className={classes.mobileNav}>
           {navLinks.map(
             (link) =>
-              (!link.restricted || session.data?.role !== 'студент') && (
+              (!link.permission || can(session.data?.role, link.permission)) && (
                 <NavLink
                   key={link.to}
                   to={link.to}
@@ -91,7 +91,7 @@ export function Header() {
               ),
           )}
 
-          {isAdmin && (
+          {isMetrics && (
             <NavLink
               to="/metrics"
               className={({ isActive }) =>

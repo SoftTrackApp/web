@@ -7,6 +7,8 @@ import { LibraryIcon } from './library-icon';
 import { SkillTabs } from './skill-tabs';
 import { TemplatesDialog } from './templates-dialog';
 import { useBehaviorTemplates, useSkillSets, useSkillTemplates } from '../model/hooks';
+import { AccessDenied } from '@/shared/ui/access-denied/access-denied';
+import { can, useSession } from '@/features/session';
 import type {
   Behavior,
   BehaviorTemplate,
@@ -19,6 +21,8 @@ const toSkills = (names: string[]): Skill[] =>
   names.map((name, index) => ({ id: `${name}-${index}`, name }));
 
 export function SkillsPage() {
+  const session = useSession();
+
   const skillSets = useSkillSets();
   const skillTemplates = useSkillTemplates();
   const behaviorTemplates = useBehaviorTemplates();
@@ -31,6 +35,10 @@ export function SkillsPage() {
   const [activeId, setActiveId] = useState(skillSets.data[0]?.id ?? '');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  if (!session.isPending && !can(session.data?.role, 'skills')) {
+    return <AccessDenied text="Библиотека навыков доступна администратору и методисту." />;
+  }
 
   const templates = skillTemplateList ?? skillTemplates.data;
   const library = behaviorTemplateList ?? behaviorTemplates.data;
