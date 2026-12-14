@@ -175,7 +175,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 24px;
+  min-height: 24px;
   margin-top: 16.7px;
 }
 
@@ -185,6 +185,23 @@
   color: #2c2c2c;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.nameInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+  font-size: 16px;
+  color: #2c2c2c;
+}
+
+.nameInput:focus {
+  border-color: var(--purple-300);
+  outline: none;
 }
 
 .edit {

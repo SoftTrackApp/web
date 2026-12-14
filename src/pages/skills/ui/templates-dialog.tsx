@@ -84,17 +84,19 @@ export function TemplatesDialog({
   };
 
   const submit = () => {
+    const cleanName = name.trim() || 'Новый шаблон';
+
     if (editing) {
       onTemplatesChange(
         templates.map((item) =>
-          item.id === selectedId ? { ...item, name, skills } : item,
+          item.id === selectedId ? { ...item, name: cleanName, skills } : item,
         ),
       );
       setEditing(false);
       return;
     }
 
-    onSubmit({ name, skills });
+    onSubmit({ name: cleanName, skills });
   };
 
   const visible = templates.filter((item) =>
@@ -163,7 +165,21 @@ export function TemplatesDialog({
           <span className={classes.subtitle}>Состав шаблона</span>
 
           <div className={classes.nameRow}>
-            <span className={classes.name}>{name}</span>
+            {editing ? (
+              <input
+                className={classes.nameInput}
+                value={name}
+                autoFocus
+                placeholder="Название шаблона"
+                onChange={(event) => setName(event.target.value)}
+                onFocus={(event) => event.currentTarget.select()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') submit();
+                }}
+              />
+            ) : (
+              <span className={classes.name}>{name}</span>
+            )}
 
             {!editing && (
               <button type="button" className={classes.edit} onClick={() => setEditing(true)}>
