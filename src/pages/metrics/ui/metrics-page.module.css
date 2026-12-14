@@ -1,36 +1,33 @@
 .wrapper {
-  margin: 16px 80px 48px;
+  margin: 24px 80px 48px;
   flex: 1;
 }
 
-.title {
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  margin-bottom: 20px;
-  color: var(--gray-700);
-}
-
-.picker {
+.head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 24px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .presets {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .preset {
-  padding: 8px 16px;
+  padding: 7px 14px;
   border: 1px solid var(--gray-200);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--white);
   font: inherit;
   font-size: 14px;
@@ -55,19 +52,17 @@
 
 .range {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--gray-700);
+  gap: 8px;
 }
 
-.rangeLabel {
-  color: var(--gray-600);
+.rangeDash {
+  font-size: 14px;
+  color: var(--gray-500);
 }
 
 .dateInput {
-  padding: 7px 10px;
+  padding: 6px 10px;
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   background: var(--white);
@@ -78,218 +73,182 @@
   transition: border-color 200ms;
 }
 
+.dateInput:hover,
 .dateInput:focus {
-  outline: none;
   border-color: var(--purple-300);
-}
-
-.rangeDash {
-  color: var(--gray-500);
-}
-
-.period {
-  margin-bottom: 20px;
-  font-size: 14px;
-  color: var(--gray-600);
+  outline: none;
 }
 
 .state {
-  margin-top: 24px;
-  color: var(--gray-700);
+  padding: 24px 0;
+  color: var(--gray-600);
 }
 
-.nsm {
+.hero {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.nsmCard {
   display: flex;
-  gap: 32px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--purple-100);
+  border-radius: 20px;
+  background: linear-gradient(
+    160deg,
+    var(--purple-25) 0%,
+    var(--white) 70%
+  );
+}
+
+.nsmTop {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-  padding: 28px 32px;
-  border: 1px solid var(--purple-300);
-  border-radius: 16px;
-  background: var(--purple-25);
+  gap: 12px;
 }
 
-.nsmMain {
-  min-width: 280px;
-  flex: 1;
-}
-
-.nsmLabel {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--purple-600);
+.eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--purple-500);
 }
 
 .nsmValue {
-  margin-bottom: 4px;
   font-size: 64px;
+  font-weight: 800;
   line-height: 1;
-  font-weight: 700;
-  color: var(--black);
+  letter-spacing: -0.02em;
+  color: var(--gray-900);
 }
 
-.nsmTitle {
-  margin-bottom: 12px;
-  color: var(--gray-800);
-}
-
-.nsmFormula {
-  font-size: 14px;
-  line-height: 20px;
+.nsmCaption {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
   color: var(--gray-600);
 }
 
-.nsmBreakdown {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(180px, 1fr));
-  gap: 16px;
-  align-content: center;
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--purple-50);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--purple-600);
+  white-space: nowrap;
 }
 
-.breakdownItem {
+.areaAxis {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: var(--white);
-}
-
-.breakdownLabel {
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--gray-600);
-}
-
-.breakdownValue {
-  font-size: 24px;
-  line-height: 1;
-  font-weight: 600;
-  color: var(--gray-800);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--gray-500);
 }
 
 .card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 24px;
-  border: 1px solid var(--gray-200);
-  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--gray-100);
+  border-radius: 20px;
   background: var(--white);
-  box-shadow: 0 2px 8px 0 var(--shadow);
-}
-
-.cardMissing {
-  background: var(--gray-50);
 }
 
 .cardLabel {
   font-size: 14px;
-  line-height: 20px;
-  color: var(--gray-700);
+  font-weight: 500;
+  color: var(--gray-600);
 }
 
 .cardValue {
   font-size: 40px;
+  font-weight: 800;
   line-height: 1;
-  font-weight: 700;
-  color: var(--black);
-}
-
-.cardValueMissing {
-  color: var(--gray-400);
+  letter-spacing: -0.02em;
+  color: var(--gray-900);
 }
 
 .cardHint {
-  color: var(--gray-800);
-}
-
-.cardFormula {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--gray-600);
-}
-
-.cardMissingText {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--gray-600);
-}
-
-.tableSection {
-  margin-bottom: 32px;
-}
-
-.tableTitle {
-  margin-bottom: 8px;
-}
-
-.tableNote {
-  max-width: 720px;
-  margin-bottom: 16px;
-  color: var(--gray-700);
-}
-
-.tableWrapper {
-  overflow-x: auto;
-  border: 1px solid var(--gray-200);
-  border-radius: 12px;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 620px;
-}
-
-.table th,
-.table td {
-  padding: 14px 20px;
-  text-align: left;
-  font-size: 16px;
-  line-height: 24px;
-  border-bottom: 1px solid var(--gray-100);
-}
-
-.table th {
-  font-weight: 600;
-  color: var(--gray-800);
-  background: var(--gray-50);
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.emptyCell {
+  font-size: 13px;
   color: var(--gray-500);
 }
 
-@media screen and (max-width: 800px) {
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.ringWrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: auto 0;
+}
+
+.ringText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ringValue {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--gray-900);
+}
+
+.ringHint {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+
+.progress {
+  height: 8px;
+  margin-top: auto;
+  border-radius: 999px;
+  background: var(--gray-100);
+  overflow: hidden;
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--purple-300) 0%,
+    var(--purple-500) 100%
+  );
+}
+
+@media screen and (max-width: 1100px) {
   .wrapper {
-    margin: 16px 32px 32px;
+    margin: 24px 40px 40px;
   }
+}
 
-  .nsm {
-    padding: 20px;
+@media screen and (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
   }
+}
 
-  .nsmBreakdown {
-    grid-template-columns: repeat(2, minmax(140px, 1fr));
-  }
-
-  .nsmValue {
-    font-size: 48px;
+@media screen and (max-width: 780px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -298,12 +257,24 @@
     margin: 16px;
   }
 
-  .picker {
-    flex-direction: column;
+  .head {
     align-items: flex-start;
+    margin-bottom: 16px;
   }
 
-  .range {
-    width: 100%;
+  .nsmCard {
+    padding: 20px;
+  }
+
+  .nsmValue {
+    font-size: 48px;
+  }
+
+  .cardValue {
+    font-size: 34px;
+  }
+
+  .ringWrap {
+    gap: 12px;
   }
 }

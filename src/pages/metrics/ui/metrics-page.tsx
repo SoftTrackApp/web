@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { useUsers } from '@/entities/user';
 import { computeMetrics, useMetricsRecords } from '@/entities/metrics';
+import { useSession } from '@/features/session';
+import { Area, Bars, Ring } from './charts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -24,48 +26,31 @@ const startOfDay = (value: string) =>
 const endOfDay = (value: string) =>
   new Date(`${value}T23:59:59.999`).getTime();
 
+const ratio = (value: number, base: number) =>
+  base ? number.format(value) : '—';
+
+const percent = (value: number, base: number) =>
+  base ? `${number.format(value)}%` : '—';
+
+const plural = (value: number, forms: [string, string, string]) => {
+  const abs = Math.abs(value) % 100;
+  const last = abs % 10;
+
+  if (abs > 10 && abs < 20) return forms[2];
+  if (last === 1) return forms[0];
+  if (last >= 2 && last <= 4) return forms[1];
+  return forms[2];
+};
+
 const presets = [
   { label: 'Неделя', days: 7 },
   { label: '2 недели', days: 14 },
   { label: '30 дней', days: 30 },
 ];
 
-interface MetricCardProps {
-  label: string;
-  value?: string;
-  hint?: string;
-  formula?: string;
-  missing?: boolean;
-}
-
-function MetricCard({ label, value, hint, formula, missing }: MetricCardProps) {
-  return (
-    <article className={clsx(classes.card, missing && classes.cardMissing)}>
-      <span className={classes.cardLabel}>{label}</span>
-
-      {missing ? (
-        <>
-          <span className={clsx(classes.cardValue, classes.cardValueMissing)}>
-            —
-          </span>
-          <Typography className={classes.cardMissingText}>
-            Нет данных на бэкенде
-          </Typography>
-        </>
-      ) : (
-        <>
-          <span className={classes.cardValue}>{value}</span>
-          {hint && <Typography className={classes.cardHint}>{hint}</Typography>}
-          {formula && (
-            <Typography className={classes.cardFormula}>{formula}</Typography>
-          )}
-        </>
-      )}
-    </article>
-  );
-}
-
 export function MetricsPage() {
+  const session = useSession();
+
   const today = toInput(new Date());
 
   const [from, setFrom] = useState(() =>
@@ -74,8 +59,12 @@ export function MetricsPage() {
   const [to, setTo] = useState(() => today);
   const [preset, setPreset] = useState<number | null>(14);
 
-  const users = useUsers();
-  const records = useMetricsRecords(users.data);
+  const canView =
+    session.data?.role === 'методист' ||
+    session.data?.role === 'администратор';
+
+  const users = useUsers({ enabled: canView });
+  const records = useMetricsRecords(canView ? users.data : undefined);
 
   const metrics = useMemo(
     () =>
@@ -117,63 +106,60 @@ export function MetricsPage() {
     users.isPending || (!!users.data?.length && records.isPending);
   const isError = users.isError || records.isError;
 
+  const courseLabel = metrics?.courseFallback ? 'все курсы' : '1–2 курс';
+
   return (
     <div className={classes.wrapper}>
       <title>Метрики - SoftTrack</title>
 
-      <Typography variant="h2" className={classes.title}>
-        Метрики
-      </Typography>
+      <div className={classes.head}>
+        <Typography variant="h2">Метрики</Typography>
 
-      <Typography className={classes.subtitle}>
-        Метрики считаются по отметкам на доске оценивания за выбранный период.
-      </Typography>
+        <div className={classes.controls}>
+          <div className={classes.presets}>
+            {presets.map((item) => (
+              <button
+                key={item.days}
+                type="button"
+                className={clsx(
+                  classes.preset,
+                  preset === item.days && classes.presetActive,
+                )}
+                onClick={() => setPresetDays(item.days)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-      <div className={classes.picker}>
-        <div className={classes.presets}>
-          {presets.map((item) => (
-            <button
-              key={item.days}
-              type="button"
-              className={clsx(
-                classes.preset,
-                preset === item.days && classes.presetActive,
-              )}
-              onClick={() => setPresetDays(item.days)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+          <div className={classes.range}>
+            <input
+              type="date"
+              className={classes.dateInput}
+              value={from}
+              max={to}
+              onChange={(e) => changeFrom(e.target.value)}
+            />
 
-        <div className={classes.range}>
-          <span className={classes.rangeLabel}>Период</span>
+            <span className={classes.rangeDash}>—</span>
 
-          <input
-            type="date"
-            className={classes.dateInput}
-            value={from}
-            max={to}
-            onChange={(e) => changeFrom(e.target.value)}
-          />
-
-          <span className={classes.rangeDash}>—</span>
-
-          <input
-            type="date"
-            className={classes.dateInput}
-            value={to}
-            min={from}
-            max={today}
-            onChange={(e) => changeTo(e.target.value)}
-          />
+            <input
+              type="date"
+              className={classes.dateInput}
+              value={to}
+              min={from}
+              max={today}
+              onChange={(e) => changeTo(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 
-      <Typography className={classes.period}>
-        {dateFormat.format(startOfDay(from))} —{' '}
-        {dateFormat.format(endOfDay(to))}
-      </Typography>
+      {!canView && !session.isPending && (
+        <Typography className={classes.state}>
+          Метрики доступны методистам и администраторам.
+        </Typography>
+      )}
 
       {isPending && (
         <Typography className={classes.state}>Загрузка данных…</Typography>
@@ -181,149 +167,138 @@ export function MetricsPage() {
 
       {isError && (
         <Typography className={classes.state}>
-          Не удалось загрузить данные. Нужен доступ к записям всех участников
-          (роль методиста или администратора).
+          Не удалось загрузить данные.
         </Typography>
       )}
 
-      {!isPending && !isError && metrics && (
+      {canView && !isPending && !isError && metrics && (
         <>
-          <section className={classes.nsm}>
-            <div className={classes.nsmMain}>
-              <span className={classes.nsmLabel}>NSM · выбранный период</span>
+          <section className={classes.hero}>
+            <article
+              className={classes.nsmCard}
+              title="Среднее количество отметок на одного студента"
+            >
+              <div className={classes.nsmTop}>
+                <div>
+                  <span className={classes.eyebrow}>NSM</span>
 
-              <div className={classes.nsmValue}>
-                {number.format(metrics.nsm)}
+                  <div className={classes.nsmValue}>
+                    {ratio(metrics.nsm, metrics.students)}
+                  </div>
+
+                  <span className={classes.nsmCaption}>
+                    отметок на студента
+                  </span>
+                </div>
+
+                <span className={classes.badge}>{courseLabel}</span>
               </div>
 
-              <Typography className={classes.nsmTitle}>
-                Среднее количество отметок на одного участника за период
-              </Typography>
+              <Area data={metrics.daily} />
 
-              <Typography className={classes.nsmFormula}>
-                активные × частота × глубина / участников ={' '}
-                {metrics.active} × {number.format(metrics.frequency)} ×{' '}
-                {number.format(metrics.depth)} / {metrics.participants}
-              </Typography>
-            </div>
-
-            <div className={classes.nsmBreakdown}>
-              <div className={classes.breakdownItem}>
-                <span className={classes.breakdownLabel}>
-                  Активные за период
-                </span>
-                <span className={classes.breakdownValue}>
-                  {metrics.active}
-                </span>
+              <div className={classes.areaAxis}>
+                <span>{dateFormat.format(startOfDay(from))}</span>
+                <span>{dateFormat.format(endOfDay(to))}</span>
               </div>
+            </article>
 
-              <div className={classes.breakdownItem}>
-                <span className={classes.breakdownLabel}>
-                  Частота, сессий на активного
-                </span>
-                <span className={classes.breakdownValue}>
-                  {number.format(metrics.frequency)}
-                </span>
-              </div>
+            <article
+              className={classes.card}
+              title="Студенты с отметками / все студенты курса"
+            >
+              <span className={classes.cardLabel}>Отмеченные студенты</span>
 
-              <div className={classes.breakdownItem}>
-                <span className={classes.breakdownLabel}>
-                  Глубина, отметок за сессию
-                </span>
-                <span className={classes.breakdownValue}>
-                  {number.format(metrics.depth)}
-                </span>
-              </div>
+              <div className={classes.ringWrap}>
+                <Ring value={metrics.coverage} />
 
-              <div className={classes.breakdownItem}>
-                <span className={classes.breakdownLabel}>Участников</span>
-                <span className={classes.breakdownValue}>
-                  {metrics.participants}
-                </span>
+                <div className={classes.ringText}>
+                  <span className={classes.ringValue}>
+                    {percent(metrics.coverage, metrics.students)}
+                  </span>
+                  <span className={classes.ringHint}>
+                    {metrics.activeStudents} из {metrics.students}{' '}
+                    {plural(metrics.students, [
+                      'студента',
+                      'студентов',
+                      'студентов',
+                    ])}
+                  </span>
+                </div>
               </div>
-            </div>
+            </article>
           </section>
 
           <div className={classes.grid}>
-            <MetricCard
-              label="Ширина — доля активных преподавателей"
-              missing
-            />
+            <article
+              className={classes.card}
+              title="Активные преподаватели / все преподаватели × 100%"
+            >
+              <span className={classes.cardLabel}>
+                Активные преподаватели
+              </span>
 
-            <MetricCard
-              label="Частота — сессий на активного преподавателя"
-              missing
-            />
+              <span className={classes.cardValue}>
+                {percent(metrics.width, metrics.teachers)}
+              </span>
 
-            <MetricCard
-              label="Глубина — отметок за сессию"
-              value={number.format(metrics.depth)}
-              hint={`${metrics.marks} отметок на ${metrics.sessions} сессий`}
-              formula="отметки / сессии за период"
-            />
+              <div className={classes.progress}>
+                <span style={{ width: `${metrics.width}%` }} />
+              </div>
 
-            <MetricCard
-              label="Возвращение преподавателей на 4-й неделе"
-              missing
-            />
+              <span className={classes.cardHint}>
+                {metrics.activeTeachers} из {metrics.teachers}{' '}
+                {plural(metrics.teachers, [
+                  'преподавателя',
+                  'преподавателей',
+                  'преподавателей',
+                ])}
+              </span>
+            </article>
 
-            <MetricCard
-              label="Доля отмеченных участников"
-              value={`${number.format(metrics.markedShare)}%`}
-              hint={`${metrics.active} из ${metrics.participants} участников`}
-              formula="участники с отметками / все участники × 100%"
-            />
+            <article
+              className={classes.card}
+              title="Сессии с отметками / активные преподаватели"
+            >
+              <span className={classes.cardLabel}>
+                Сессий на преподавателя
+              </span>
 
-            <MetricCard
-              label="Сессии с отметками"
-              value={number.format(metrics.sessions)}
-              hint={`${metrics.marks} отметок за период`}
-              formula="уникальные доски, где ставили отметки"
-            />
+              <span className={classes.cardValue}>
+                {ratio(metrics.frequency, metrics.activeTeachers)}
+              </span>
+
+              <Bars data={metrics.teacherBars} />
+
+              <span className={classes.cardHint}>
+                {metrics.sessions} {plural(metrics.sessions, [
+                  'сессия',
+                  'сессии',
+                  'сессий',
+                ])}
+              </span>
+            </article>
+
+            <article
+              className={classes.card}
+              title="Отметки студентов / сессии с отметками"
+            >
+              <span className={classes.cardLabel}>Отметок за сессию</span>
+
+              <span className={classes.cardValue}>
+                {ratio(metrics.depth, metrics.sessions)}
+              </span>
+
+              <Bars data={metrics.sessionBars} dense />
+
+              <span className={classes.cardHint}>
+                {metrics.marks} {plural(metrics.marks, [
+                  'отметка',
+                  'отметки',
+                  'отметок',
+                ])}
+              </span>
+            </article>
           </div>
-
-          <section className={classes.tableSection}>
-            <Typography variant="h3" className={classes.tableTitle}>
-              Использование по участникам
-            </Typography>
-
-            <Typography className={classes.tableNote}>
-              Средние в неделю по выбранному периоду. Колонка наборов поведений
-              пустая — бэкенд не хранит автора и дату создания набора.
-            </Typography>
-
-            <div className={classes.tableWrapper}>
-              <table className={classes.table}>
-                <thead>
-                  <tr>
-                    <th>Участник</th>
-                    <th>Сессий в неделю</th>
-                    <th>Отметок в неделю</th>
-                    <th>Наборов поведений в неделю</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {metrics.rows.length ? (
-                    metrics.rows.map((row) => (
-                      <tr key={row.id}>
-                        <td>{row.name}</td>
-                        <td>{number.format(row.sessionsPerWeek)}</td>
-                        <td>{number.format(row.marksPerWeek)}</td>
-                        <td className={classes.emptyCell}>—</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} className={classes.emptyCell}>
-                        Участников пока нет
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
         </>
       )}
     </div>

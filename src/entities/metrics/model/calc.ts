@@ -1,29 +1,34 @@
 import type { User } from '@/entities/user';
-import type {
-  MetricsRecord,
-  MetricsSummary,
-  ParticipantMetrics,
-} from './types';
+import type { MetricsRecord, MetricsSummary } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
 
+const STUDENT_ROLE = 'студент';
+
 const isMark = (record: MetricsRecord) => !(record.comment ?? '').trim();
 
-const countSessions = (records: MetricsRecord[]) =>
-  new Set(records.map((record) => record.title)).size;
+const sessionOf = (record: MetricsRecord) => record.title || String(record.id);
 
-const countActive = (records: MetricsRecord[]) =>
-  new Set(records.map((record) => record.userId)).size;
+const academicYear = (date: Date) =>
+  date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1;
+
+export const courseOf = (user: User, now: Date) => {
+  const match = /^i(\d{2})s/.exec(user.id);
+
+  if (!match) return null;
+
+  const admissionYear = 2000 + Number(match[1]);
+
+  return academicYear(now) - admissionYear + 1;
+};
 
 export function computeMetrics(
   users: User[],
   records: MetricsRecord[],
   from: number,
   to: number,
+  now = new Date(),
 ): MetricsSummary {
-  const days = Math.max(1, Math.ceil((to - from) / DAY));
-  const weeks = days / 7;
-
   const marks = records
     .filter(isMark)
     .filter((record) => {
@@ -31,37 +36,82 @@ export function computeMetrics(
       return time >= from && time <= to;
     });
 
-  const sessions = countSessions(marks);
-  const active = countActive(marks);
-  const participants = users.length;
+  const teachers = users.filter((user) => user.role !== STUDENT_ROLE);
+  const students = users.filter((user) => user.role === STUDENT_ROLE);
 
-  const rows: ParticipantMetrics[] = users
-    .map((user) => {
-      const own = marks.filter((record) => record.userId === user.id);
+  const juniorStudents = students.filter((user) => {
+    const course = courseOf(user, now);
+    return course === 1 || course === 2;
+  });
 
-      return {
-        id: user.id,
-        name: `${user.fName} ${user.lName}`.trim(),
-        marks: own.length,
-        sessions: countSessions(own),
-        marksPerWeek: own.length / weeks,
-        sessionsPerWeek: countSessions(own) / weeks,
-      };
-    })
-    .sort(
-      (a, b) => b.marks - a.marks || a.name.localeCompare(b.name, 'ru'),
+  const courseFallback = juniorStudents.length === 0;
+  const scopeStudents = courseFallback ? students : juniorStudents;
+
+  const teacherIds = new Set(teachers.map((user) => user.id));
+  const scopeIds = new Set(scopeStudents.map((user) => user.id));
+
+  const teacherMarks = marks.filter(
+    (record) => record.creatorId && teacherIds.has(record.creatorId),
+  );
+
+  const sessionCounts = new Map<string, number>();
+
+  marks.forEach((record) => {
+    const session = sessionOf(record);
+    sessionCounts.set(session, (sessionCounts.get(session) ?? 0) + 1);
+  });
+
+  const sessions = sessionCounts.size;
+  const activeTeachers = new Set(
+    teacherMarks.map((record) => record.creatorId as string),
+  );
+
+  const scopeMarks = marks.filter((record) => scopeIds.has(record.userId));
+  const activeScope = new Set(scopeMarks.map((record) => record.userId));
+
+  const dayCount = Math.max(1, Math.floor((to - from) / DAY) + 1);
+  const daily = new Array<number>(dayCount).fill(0);
+
+  marks.forEach((record) => {
+    const index = Math.floor(
+      (new Date(record.createdAt).getTime() - from) / DAY,
     );
 
+    if (index >= 0 && index < dayCount) daily[index] += 1;
+  });
+
+  const teacherBars = teachers
+    .map(
+      (user) =>
+        new Set(
+          teacherMarks
+            .filter((record) => record.creatorId === user.id)
+            .map(sessionOf),
+        ).size,
+    )
+    .sort((a, b) => b - a);
+
+  const sessionBars = [...sessionCounts.values()].sort((a, b) => b - a);
+
   return {
-    participants,
-    active,
-    marks: marks.length,
+    teachers: teachers.length,
+    activeTeachers: activeTeachers.size,
+    width: teachers.length
+      ? (activeTeachers.size / teachers.length) * 100
+      : 0,
     sessions,
-    nsm: participants ? marks.length / participants : 0,
-    frequency: active ? sessions / active : 0,
-    depth: sessions ? marks.length / sessions : 0,
-    markedShare: participants ? (active / participants) * 100 : 0,
-    weeks,
-    rows,
+    frequency: activeTeachers.size ? sessions / activeTeachers.size : 0,
+    depth: sessions ? scopeMarks.length / sessions : 0,
+    students: scopeStudents.length,
+    activeStudents: activeScope.size,
+    coverage: scopeStudents.length
+      ? (activeScope.size / scopeStudents.length) * 100
+      : 0,
+    marks: scopeMarks.length,
+    nsm: scopeStudents.length ? scopeMarks.length / scopeStudents.length : 0,
+    courseFallback,
+    daily,
+    teacherBars,
+    sessionBars,
   };
 }

@@ -4,24 +4,20 @@ export interface MetricsRecord extends IRecord {
   userId: string;
 }
 
-export interface ParticipantMetrics {
-  id: string;
-  name: string;
-  marks: number;
-  sessions: number;
-  marksPerWeek: number;
-  sessionsPerWeek: number;
-}
-
 export interface MetricsSummary {
-  participants: number;
-  active: number;
-  marks: number;
+  teachers: number;
+  activeTeachers: number;
+  width: number;
   sessions: number;
-  nsm: number;
   frequency: number;
   depth: number;
-  markedShare: number;
-  weeks: number;
-  rows: ParticipantMetrics[];
+  students: number;
+  activeStudents: number;
+  coverage: number;
+  marks: number;
+  nsm: number;
+  courseFallback: boolean;
+  daily: number[];
+  teacherBars: number[];
+  sessionBars: number[];
 }
