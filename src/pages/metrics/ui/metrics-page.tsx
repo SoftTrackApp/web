@@ -98,9 +98,7 @@ export function MetricsPage() {
   const [to, setTo] = useState(() => today);
   const [preset, setPreset] = useState<number | null>(14);
 
-  const canView =
-    session.data?.role === 'методист' ||
-    session.data?.role === 'администратор';
+  const canView = session.data?.role === 'администратор';
 
   const users = useUsers({ enabled: canView });
   const records = useMetricsRecords(canView ? users.data : undefined);
@@ -196,7 +194,7 @@ export function MetricsPage() {
 
       {!canView && !session.isPending && (
         <Typography className={classes.state}>
-          Метрики доступны методистам и администраторам.
+          Метрики доступны администратору.
         </Typography>
       )}
 

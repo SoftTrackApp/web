@@ -21,6 +21,8 @@ export function Header() {
 
   const logout = useLogout();
 
+  const isAdmin = session.data?.role === 'администратор';
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -42,6 +44,17 @@ export function Header() {
         )}
 
         <div className={classes.buttons}>
+          {isAdmin && (
+            <NavLink
+              to="/metrics"
+              className={({ isActive }) =>
+                clsx(classes.link, isActive && classes.active)
+              }
+            >
+              Метрики
+            </NavLink>
+          )}
+
           {board?.currentBoard && (
             <>
               <Button
@@ -76,6 +89,17 @@ export function Header() {
                   {link.name}
                 </NavLink>
               ),
+          )}
+
+          {isAdmin && (
+            <NavLink
+              to="/metrics"
+              className={({ isActive }) =>
+                clsx(classes.link, isActive && classes.active)
+              }
+            >
+              Метрики
+            </NavLink>
           )}
 
           <button

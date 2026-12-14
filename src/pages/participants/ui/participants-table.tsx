@@ -80,7 +80,7 @@ export function ParticipantsTable({
               </td>
 
               <td>
-                {participant.role === 'ученик' && (
+                {participant.groups.length > 0 && (
                   <div className={classes.groups}>
                     {participant.groups.map((group) => (
                       <span key={group} className={classes.group}>
