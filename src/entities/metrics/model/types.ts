@@ -4,6 +4,12 @@ export interface MetricsRecord extends IRecord {
   userId: string;
 }
 
+export interface CourseStats {
+  students: number;
+  active: number;
+  coverage: number;
+}
+
 export interface MetricsSummary {
   teachers: number;
   activeTeachers: number;
@@ -12,8 +18,8 @@ export interface MetricsSummary {
   frequency: number;
   depth: number;
   students: number;
-  activeStudents: number;
-  coverage: number;
+  courseOne: CourseStats;
+  courseTwo: CourseStats;
   marks: number;
   nsm: number;
   courseFallback: boolean;

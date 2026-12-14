@@ -86,9 +86,16 @@
 
 .hero {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 16px;
   margin-bottom: 16px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .nsmCard {
@@ -240,7 +247,17 @@
   }
 }
 
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nsmCard {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (max-width: 820px) {
   .hero {
     grid-template-columns: 1fr;
   }

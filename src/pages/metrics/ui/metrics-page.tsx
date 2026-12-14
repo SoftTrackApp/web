@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Typography } from '@/shared/ui/typography/typography';
 import { useUsers } from '@/entities/user';
 import { computeMetrics, useMetricsRecords } from '@/entities/metrics';
+import type { CourseStats } from '@/entities/metrics';
 import { useSession } from '@/features/session';
 import { Area, Bars, Ring } from './charts';
 
@@ -41,6 +42,44 @@ const plural = (value: number, forms: [string, string, string]) => {
   if (last >= 2 && last <= 4) return forms[1];
   return forms[2];
 };
+
+interface CourseCardProps {
+  course: number;
+  stats: CourseStats;
+}
+
+function CourseCard({ course, stats }: CourseCardProps) {
+  return (
+    <article
+      className={classes.card}
+      title="Студенты с отметками / все студенты курса"
+    >
+      <div className={classes.cardHead}>
+        <span className={classes.cardLabel}>Доля отмеченных студентов</span>
+        <span className={classes.badge}>{course} курс</span>
+      </div>
+
+      <div className={classes.ringWrap}>
+        <Ring value={stats.coverage} />
+
+        <div className={classes.ringText}>
+          <span className={classes.ringValue}>
+            {percent(stats.coverage, stats.students)}
+          </span>
+
+          <span className={classes.ringHint}>
+            {stats.students
+              ? `${stats.active} из ${stats.students} ${plural(
+                  stats.students,
+                  ['студента', 'студентов', 'студентов'],
+                )}`
+              : 'нет студентов'}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 const presets = [
   { label: 'Неделя', days: 7 },
@@ -202,30 +241,8 @@ export function MetricsPage() {
               </div>
             </article>
 
-            <article
-              className={classes.card}
-              title="Студенты с отметками / все студенты курса"
-            >
-              <span className={classes.cardLabel}>Отмеченные студенты</span>
-
-              <div className={classes.ringWrap}>
-                <Ring value={metrics.coverage} />
-
-                <div className={classes.ringText}>
-                  <span className={classes.ringValue}>
-                    {percent(metrics.coverage, metrics.students)}
-                  </span>
-                  <span className={classes.ringHint}>
-                    {metrics.activeStudents} из {metrics.students}{' '}
-                    {plural(metrics.students, [
-                      'студента',
-                      'студентов',
-                      'студентов',
-                    ])}
-                  </span>
-                </div>
-              </div>
-            </article>
+            <CourseCard course={1} stats={metrics.courseOne} />
+            <CourseCard course={2} stats={metrics.courseTwo} />
           </section>
 
           <div className={classes.grid}>

@@ -67,7 +67,22 @@ export function computeMetrics(
   );
 
   const scopeMarks = marks.filter((record) => scopeIds.has(record.userId));
-  const activeScope = new Set(scopeMarks.map((record) => record.userId));
+
+  const courseStats = (course: number) => {
+    const list = students.filter((user) => courseOf(user, now) === course);
+    const ids = new Set(list.map((user) => user.id));
+    const active = new Set(
+      marks
+        .filter((record) => ids.has(record.userId))
+        .map((record) => record.userId),
+    );
+
+    return {
+      students: list.length,
+      active: active.size,
+      coverage: list.length ? (active.size / list.length) * 100 : 0,
+    };
+  };
 
   const dayCount = Math.max(1, Math.floor((to - from) / DAY) + 1);
   const daily = new Array<number>(dayCount).fill(0);
@@ -103,10 +118,8 @@ export function computeMetrics(
     frequency: activeTeachers.size ? sessions / activeTeachers.size : 0,
     depth: sessions ? scopeMarks.length / sessions : 0,
     students: scopeStudents.length,
-    activeStudents: activeScope.size,
-    coverage: scopeStudents.length
-      ? (activeScope.size / scopeStudents.length) * 100
-      : 0,
+    courseOne: courseStats(1),
+    courseTwo: courseStats(2),
     marks: scopeMarks.length,
     nsm: scopeStudents.length ? scopeMarks.length / scopeStudents.length : 0,
     courseFallback,
