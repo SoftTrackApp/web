@@ -40,9 +40,9 @@ export function BehaviorEditor({
   );
 
   const commitName = () => {
-    const name = draftName.trim();
+    const name = draftName.trim() || 'Новый soft skill';
 
-    if (editingId && name) {
+    if (editingId) {
       onTemplatesChange(
         templates.map((item) => (item.id === editingId ? { ...item, name } : item)),
       );
@@ -55,7 +55,7 @@ export function BehaviorEditor({
     const template = { id: crypto.randomUUID(), name: 'Новый soft skill' };
     onTemplatesChange([...templates, template]);
     setEditingId(template.id);
-    setDraftName(template.name);
+    setDraftName('');
   };
 
   const addSkill = (name: string) => {
@@ -118,7 +118,15 @@ export function BehaviorEditor({
                     className={classes.itemName}
                     value={draftName}
                     autoFocus
+                    placeholder="Название шаблона"
                     onChange={(event) => setDraftName(event.target.value)}
+                    onFocus={(event) => event.currentTarget.select()}
+                    onClick={(event) => {
+                      const input = event.currentTarget;
+                      if (event.detail === 1 && input.selectionStart === input.selectionEnd) {
+                        input.select();
+                      }
+                    }}
                     onBlur={commitName}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') commitName();

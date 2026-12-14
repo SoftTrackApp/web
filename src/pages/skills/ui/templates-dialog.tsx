@@ -58,10 +58,10 @@ export function TemplatesDialog({
   };
 
   const createTemplate = () => {
-    const template = { id: crypto.randomUUID(), name: 'Новый шаблон', skills: [] };
+    const template = { id: crypto.randomUUID(), name: '', skills: [] };
     onTemplatesChange([...templates, template]);
     setSelectedId(template.id);
-    setName(template.name);
+    setName('');
     setSkills([]);
     setEditing(true);
     setQuery('');
@@ -140,7 +140,7 @@ export function TemplatesDialog({
                   className={classes.itemName}
                   onClick={() => select(template)}
                 >
-                  {template.name}
+                  {template.name || 'Новый шаблон'}
                 </button>
 
                 <DotsMenu
@@ -173,6 +173,12 @@ export function TemplatesDialog({
                 placeholder="Название шаблона"
                 onChange={(event) => setName(event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
+                onClick={(event) => {
+                  const input = event.currentTarget;
+                  if (event.detail === 1 && input.selectionStart === input.selectionEnd) {
+                    input.select();
+                  }
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') submit();
                 }}
