@@ -1,5 +1,2 @@
-export {
-  useAcademicGroups,
-  useOtherGroups,
-  useIntersection,
-} from './model/hooks';
+export { useGroups } from './model/hooks';
+export type { Group } from './model/types';

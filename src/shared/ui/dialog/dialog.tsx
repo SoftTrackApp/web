@@ -6,9 +6,10 @@ interface DialogProps {
   children?: React.ReactNode;
   onClose?: () => void;
   wide?: boolean;
+  className?: string;
 }
 
-export function Dialog({ children, onClose, wide }: DialogProps) {
+export function Dialog({ children, onClose, wide, className }: DialogProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -23,7 +24,7 @@ export function Dialog({ children, onClose, wide }: DialogProps) {
   return createPortal(
     <div className={classes.wrapper} onClick={onClose}>
       <div
-        className={`${classes.dialog} ${wide ? classes.dialogWide : ''}`}
+        className={`${classes.dialog} ${wide ? classes.dialogWide : ''} ${className ?? ''}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

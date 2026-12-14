@@ -8,6 +8,7 @@ export interface Participant {
   id: number;
   firstName: string;
   lastName: string;
+  login: string;
   role: ParticipantRole;
   groups: string[];
 }

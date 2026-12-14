@@ -1,16 +1,30 @@
 .wrapper {
   display: grid;
-  gap: 24px;
-  padding: 32px 60px;
-  height: calc(100% - 52px);
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 317px minmax(0, 1fr) 316px;
+  gap: 25px;
+  padding: 32px 60px 36px;
+  height: calc(100vh - 56px);
+  background: var(--white);
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 1200px) {
+  .wrapper {
+    grid-template-columns: 280px minmax(0, 1fr);
+    height: auto;
+    padding: 24px 32px;
+  }
+}
+
+@media screen and (max-width: 1024px) {
   .wrapper {
     grid-template-columns: 1fr;
-    padding: 16px;
+    padding: 20px;
     gap: 16px;
-    height: auto;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .wrapper {
+    padding: 12px;
   }
 }

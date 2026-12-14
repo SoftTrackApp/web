@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { GroupApi } from '@/entities/group/api';
-import { BoardApi } from '../api';
-import type { AddBehaviorAction, Board, BoardState } from './types';
+import type { Board, BoardState } from './types';
 
 export const boardQueryKey = ['board'] as const;
 
@@ -29,10 +28,7 @@ export function useSetBoard() {
       boardState = { currentBoard: board, usersError: null };
 
       try {
-        const users = await GroupApi.fetchIntersection({
-          group: board.groupName1,
-          subgroup: board.groupName2,
-        });
+        const users = await GroupApi.fetchGroupUsers(board.groupName);
 
         boardState = { currentBoard: { ...board, users }, usersError: null };
       } catch (err) {
@@ -62,46 +58,6 @@ export function useSetBehaviorSetId() {
           behaviorSetId,
         },
       };
-
-      return boardState;
-    },
-    onSuccess: () => {
-      queryClient.setQueryData(boardQueryKey, boardState);
-    },
-  });
-}
-
-export function useAddUserBehavior() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ userId, behavior, title }: AddBehaviorAction) => {
-      try {
-        await BoardApi.createRecord({
-          title,
-          receiverId: userId,
-          behaviorId: behavior.id,
-        });
-      } catch (err) {
-        boardState = {
-          ...boardState,
-          usersError: err instanceof Error ? err.message : 'Произошла ошибка',
-        };
-      }
-
-      if (boardState.currentBoard) {
-        boardState = {
-          ...boardState,
-          currentBoard: {
-            ...boardState.currentBoard,
-            users: boardState.currentBoard.users.map((u) => {
-              if (u.id !== userId) return u;
-
-              return { ...u, behaviors: [...(u.behaviors ?? []), behavior] };
-            }),
-          },
-        };
-      }
 
       return boardState;
     },

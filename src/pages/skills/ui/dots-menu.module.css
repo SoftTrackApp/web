@@ -27,7 +27,7 @@
 
 .panel {
   position: absolute;
-  top: calc(100% + 2px);
+  top: calc(100% + 4px);
   left: 0;
   z-index: 30;
   display: flex;
@@ -44,7 +44,7 @@
   align-items: center;
   box-sizing: border-box;
   height: 40px;
-  padding: 0 15px;
+  padding: 0 16px;
   border: 1px solid var(--gray-200);
   border-top: none;
   border-bottom: none;
@@ -66,5 +66,6 @@
 }
 
 .item:hover {
-  background: var(--gray-50);
+  background: var(--purple-50);
+  color: var(--purple-800);
 }

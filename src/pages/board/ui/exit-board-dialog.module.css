@@ -1,0 +1,14 @@
+.dialog {
+  max-width: 492px;
+}
+
+.text {
+  margin: 26px 0 28px;
+  color: var(--gray-800);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

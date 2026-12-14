@@ -1,6 +1,6 @@
 import classes from './dropdown.module.css';
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 
 export interface DropdownItem {
@@ -17,18 +17,32 @@ interface DropdownProps {
   align?: 'start' | 'end';
   className?: string;
   triggerClassName?: string;
+  variant?: 'menu' | 'checkbox' | 'select';
+  panelOffset?: number;
 }
 
 export function Dropdown({
   trigger,
   items,
-  width,
+  width = 240,
   align = 'start',
   className,
   triggerClassName,
+  variant = 'menu',
+  panelOffset = 4,
 }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !panelRef.current) return;
+    const rect = panelRef.current.getBoundingClientRect();
+    const overflowRight = rect.right - window.innerWidth;
+    if (overflowRight > -1) {
+      panelRef.current.style.transform = `translateX(${-overflowRight}px)`;
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -58,6 +72,7 @@ export function Dropdown({
     <div className={clsx(classes.root, className)} ref={rootRef}>
       <button
         type="button"
+        data-open={open}
         className={clsx(classes.trigger, triggerClassName)}
         onClick={() => setOpen(!open)}
       >
@@ -66,23 +81,48 @@ export function Dropdown({
 
       {open && (
         <div
-          className={clsx(classes.panel, align === 'end' && classes.panelEnd)}
-          style={width ? { width } : undefined}
+          ref={panelRef}
+          className={clsx(
+            classes.panel,
+            align === 'end' && classes.panelEnd,
+            variant === 'menu' && classes.panelMenu,
+          )}
+          style={{ width: `min(${width}px, calc(100vw - 32px))`, top: `calc(100% + ${panelOffset}px)` }}
         >
           {items.map((item, index) => (
             <button
               key={`${item.label}-${index}`}
               type="button"
-              className={clsx(classes.item, item.danger && classes.danger)}
+              className={clsx(
+                classes.item,
+                variant === 'menu' && classes.itemMenu,
+                item.danger && classes.danger,
+              )}
               onClick={() => {
                 setOpen(false);
                 item.onSelect?.();
               }}
             >
-              {item.checked && <Check size={16} className={classes.check} />}
-              <span className={clsx(item.checked && classes.checked)}>
+              {variant === 'checkbox' && (
+                <span
+                  className={clsx(
+                    classes.box,
+                    item.checked && classes.boxChecked,
+                  )}
+                >
+                  {item.checked && (
+                    <Check size={12} strokeWidth={4} className={classes.boxCheck} />
+                  )}
+                </span>
+              )}
+
+              <span className={clsx(classes.label, item.checked && classes.checked)}>
                 {item.label}
               </span>
+
+              {variant === 'select' && item.checked && (
+                <Check size={20} strokeWidth={2} className={classes.checkRight} />
+              )}
             </button>
           ))}
         </div>

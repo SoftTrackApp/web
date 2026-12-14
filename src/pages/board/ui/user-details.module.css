@@ -1,31 +1,152 @@
 .middleSection {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  grid-column: span 2;
-  padding: 20px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--gray-200);
+  gap: 33px;
   height: 100%;
   min-height: 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
 }
 
 .userInfo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  gap: 16px;
+  padding: 18px 24px 17px;
   border-radius: 16px;
   border: 1px solid var(--gray-100);
 }
 
+.groupName {
+  color: var(--gray-800);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 3px 11px;
+  border-radius: 24px;
+  background: var(--purple-50);
+  color: var(--purple-600);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+  border: 1px dashed transparent;
+  border-radius: 12px;
+  transition:
+    background-color 200ms,
+    border-color 200ms;
+}
+
+.content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.content::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--gray-300);
+}
+
+.dragging {
+  background: var(--purple-25);
+  border-color: var(--purple-300);
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+}
+
 .bigIcon {
   display: flex;
-  border-radius: 64px;
-  background-color: var(--purple-50);
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 36px;
+  border-radius: 56px;
+  background: var(--purple-50);
   color: var(--purple-500);
-  padding: 24px;
-  margin-bottom: 32px;
+}
+
+.dropText {
+  color: var(--purple-800);
+}
+
+.behaviorsList {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.behaviorItem {
+  display: flex;
+  animation: behaviorIn 220ms ease-out;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  min-height: 47px;
+  padding: 0 24px;
+  border: 1px solid var(--gray-100);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.behaviorName {
+  overflow: hidden;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--gray-800);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: color 200ms;
+}
+
+.iconButton:hover,
+.iconButtonActive {
+  color: var(--purple-500);
 }
 
 .suggestion {
@@ -33,50 +154,93 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex: 1;
   text-align: center;
-  height: 100%;
 }
 
 .suggestionText {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .suggestionTitle {
-  max-width: 440px;
+  max-width: 448px;
+  color: var(--gray-700);
 }
 
-.behaviorsList {
+.pagination {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
-.behaviorItem {
-  padding: 12px 24px;
-  border: 1px solid var(--gray-100);
-  background-color: var(--white);
+.pageButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--gray-200);
   border-radius: 8px;
-}
-
-.droppableWrapper {
-  height: 100%;
-  flex: 1;
-  overflow-y: auto;
-  border: 1px dotted transparent;
-  border-radius: 12px;
-  padding: 8px;
+  background: var(--white);
+  color: var(--gray-800);
+  cursor: pointer;
   transition:
-    background-color 200ms,
-    border-color 200ms;
+    border-color 200ms,
+    opacity 200ms;
 }
 
-.dragging {
-  background-color: var(--purple-25);
-  border-color: var(--purple-400);
+.pageButton:hover:not(:disabled) {
+  border-color: var(--purple-300);
 }
 
-@media screen and (max-width: 768px) {
+.pageButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pageInfo {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-600);
+}
+
+@media screen and (max-width: 1024px) {
   .middleSection {
-    grid-column: span 1;
+    height: auto;
+    min-height: 460px;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .middleSection {
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .userInfo {
+    padding: 14px 16px;
+  }
+
+  .behaviorItem {
+    padding: 0 16px;
+  }
+
+  .behaviorName {
+    font-size: 16px;
+  }
+}
+
+@keyframes behaviorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

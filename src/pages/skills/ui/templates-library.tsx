@@ -10,7 +10,7 @@ interface TemplatesLibraryProps {
   onChange: (list: SkillTemplate[]) => void;
   trigger: ReactNode;
   triggerClassName?: string;
-  align?: 'start' | 'end';
+  flip?: boolean;
   onSelect?: (template: SkillTemplate) => void;
 }
 
@@ -19,7 +19,7 @@ export function TemplatesLibrary({
   onChange,
   trigger,
   triggerClassName,
-  align = 'start',
+  flip = false,
   onSelect,
 }: TemplatesLibraryProps) {
   const [open, setOpen] = useState(false);
@@ -73,9 +73,7 @@ export function TemplatesLibrary({
       </button>
 
       {open && (
-        <div
-          className={clsx(classes.panel, align === 'end' ? classes.panelEnd : classes.panelStart)}
-        >
+        <div className={clsx(classes.panel, flip && classes.panelFlip)}>
           <div className={classes.head}>
             <span className={classes.title}>Шаблоны soft skills</span>
             <button type="button" className={classes.create} onClick={create}>
@@ -85,7 +83,7 @@ export function TemplatesLibrary({
           </div>
 
           <label className={classes.search}>
-            <Search size={20} />
+            <Search size={20} strokeWidth={2} />
             <input
               className={classes.input}
               placeholder="Найти..."

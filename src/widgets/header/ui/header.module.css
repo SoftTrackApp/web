@@ -38,8 +38,15 @@
 
 .buttons {
   display: flex;
+  align-items: center;
   gap: 16px;
   margin-left: auto;
+}
+
+.divider {
+  width: 1px;
+  height: 32px;
+  background: var(--gray-100);
 }
 
 .menuButton {

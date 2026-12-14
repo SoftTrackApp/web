@@ -25,6 +25,8 @@ export function TemplatesDialog({
   const [skills, setSkills] = useState<string[]>(templates[0]?.skills ?? []);
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [newSkill, setNewSkill] = useState('');
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -66,9 +68,19 @@ export function TemplatesDialog({
   };
 
   const addSkill = () => {
-    const used = new Set(skills);
-    const next = skillTemplates.find((template) => !used.has(template.name));
-    setSkills((state) => [...state, next ? next.name : 'Новый soft skill']);
+    setAdding(true);
+    setNewSkill('');
+  };
+
+  const commitNewSkill = () => {
+    const value = newSkill.trim();
+
+    if (value && !skills.includes(value)) {
+      setSkills((state) => [...state, value]);
+    }
+
+    setAdding(false);
+    setNewSkill('');
   };
 
   const submit = () => {
@@ -93,7 +105,7 @@ export function TemplatesDialog({
     <div className={classes.overlay} onMouseDown={onClose}>
       <div className={classes.panel} onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className={classes.close} onClick={onClose} aria-label="Закрыть">
-          <X size={20} />
+          <X size={20} strokeWidth={2} />
         </button>
 
         <div className={classes.left}>
@@ -106,7 +118,7 @@ export function TemplatesDialog({
           </div>
 
           <label className={classes.search}>
-            <Search size={20} />
+            <Search size={20} strokeWidth={2} />
             <input
               className={classes.input}
               placeholder="Найти..."
@@ -178,7 +190,35 @@ export function TemplatesDialog({
                 )}
               </div>
             ))}
+
+            {editing && adding && (
+              <div className={classes.skill}>
+                <input
+                  className={classes.skillAddInput}
+                  list="dialog-skill-options"
+                  value={newSkill}
+                  autoFocus
+                  placeholder="Название soft skill"
+                  onChange={(event) => setNewSkill(event.target.value)}
+                  onBlur={commitNewSkill}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') commitNewSkill();
+                    if (event.key === 'Escape') {
+                      event.stopPropagation();
+                      setAdding(false);
+                      setNewSkill('');
+                    }
+                  }}
+                />
+              </div>
+            )}
           </div>
+
+          <datalist id="dialog-skill-options">
+            {skillTemplates.map((template) => (
+              <option key={template.id} value={template.name} />
+            ))}
+          </datalist>
 
           {editing && (
             <button type="button" className={classes.addSkill} onClick={addSkill}>
@@ -192,7 +232,7 @@ export function TemplatesDialog({
               'Сохранить изменения'
             ) : (
               <>
-                <Plus size={20} />
+                <Plus size={20} strokeWidth={2} />
                 Добавить в доску
               </>
             )}

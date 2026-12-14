@@ -1,16 +1,40 @@
 .sideSection {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 16px;
+  gap: 21px;
+  height: 100%;
+  min-height: 0;
+  padding: 20px 38px;
   border-radius: 12px;
   border: 1px solid var(--gray-200);
-  height: 100%;
+  background: var(--white);
 }
 
 .behaviorsList {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 17px;
+  flex: 1;
+  min-height: 0;
+  padding-right: 2px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+
+.behaviorsList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.behaviorsList::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--gray-300);
+}
+
+@media screen and (max-width: 1024px) {
+  .sideSection {
+    height: auto;
+    padding: 16px;
+  }
 }

@@ -1,0 +1,102 @@
+import classes from './edit-participant-dialog.module.css';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { ChevronDown, X } from 'lucide-react';
+import { Dialog } from '@/shared/ui/dialog/dialog';
+import { Dropdown } from '@/shared/ui/dropdown';
+import {
+  roleLabels,
+  roleOrder,
+  type Participant,
+  type ParticipantRole,
+} from '@/entities/participant';
+
+interface EditParticipantDialogProps {
+  participant: Participant;
+  onClose: () => void;
+}
+
+export function EditParticipantDialog({
+  participant,
+  onClose,
+}: EditParticipantDialogProps) {
+  const [role, setRole] = useState<ParticipantRole>(participant.role);
+
+  const name = `${participant.firstName} ${participant.lastName}`;
+  const group = participant.groups[0] ?? 'Без группы';
+
+  return (
+    <Dialog onClose={onClose} className={classes.dialog}>
+      <div className={classes.head}>
+        <h2 className={classes.title}>Редактирование участника</h2>
+
+        <button
+          type="button"
+          className={classes.close}
+          onClick={onClose}
+          aria-label="Закрыть"
+        >
+          <X size={20} strokeWidth={2} />
+        </button>
+      </div>
+
+      <div className={classes.form}>
+        <input
+          className={clsx(classes.input, classes.inputReadonly)}
+          value={name}
+          readOnly
+          aria-readonly="true"
+        />
+
+        <div className={classes.row}>
+          <input
+            className={clsx(classes.input, classes.inputReadonly)}
+            value={participant.login}
+            readOnly
+            aria-readonly="true"
+          />
+
+          {role === 'ученик' && (
+            <input
+              className={clsx(classes.input, classes.inputReadonly)}
+              value={group}
+              readOnly
+              aria-readonly="true"
+            />
+          )}
+        </div>
+
+        <Dropdown
+          className={classes.selectRoot}
+          triggerClassName={clsx(classes.input, classes.select)}
+          variant="select"
+          width={534}
+          panelOffset={8.5}
+          trigger={
+            <>
+              <span className={classes.selectValue}>{roleLabels[role]}</span>
+              <ChevronDown
+                size={20}
+                strokeWidth={2}
+                className={classes.chevron}
+              />
+            </>
+          }
+          items={roleOrder.map((item) => ({
+            label: roleLabels[item],
+            checked: role === item,
+            onSelect: () => setRole(item),
+          }))}
+        />
+      </div>
+
+      <button type="button" className={classes.primary} onClick={onClose}>
+        Сохранить
+      </button>
+
+      <button type="button" className={classes.secondary} onClick={onClose}>
+        Отмена
+      </button>
+    </Dialog>
+  );
+}

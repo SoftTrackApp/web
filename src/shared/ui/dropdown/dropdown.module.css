@@ -17,17 +17,16 @@
 
 .panel {
   position: absolute;
-  top: calc(100% + 4px);
+  animation: panelIn 160ms ease-out;
   left: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  min-width: 100%;
-  padding: 4px;
+  overflow: hidden;
   background: var(--white);
   border: 1px solid var(--gray-200);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px var(--shadow);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px hsla(0, 0%, 0%, 0.1);
 }
 
 .panelEnd {
@@ -35,17 +34,20 @@
   right: 0;
 }
 
+.panelMenu {
+  box-shadow: 0 2px 8px hsla(0, 0%, 0%, 0.1);
+}
+
 .item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 13px;
   height: 40px;
   padding: 0 16px;
   border: none;
-  border-radius: 4px;
   background: none;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--gray-700);
   text-align: left;
   white-space: nowrap;
@@ -56,15 +58,57 @@
   background: var(--purple-50);
 }
 
-.check {
+.itemMenu:hover {
+  color: var(--purple-800);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--gray-300);
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.boxChecked {
+  border-color: var(--purple-500);
+}
+
+.boxCheck {
   color: var(--purple-500);
 }
 
 .checked {
-  color: var(--purple-700);
+  color: var(--gray-700);
+}
+
+.checkRight {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--purple-600);
 }
 
 .danger {
   color: var(--red-500);
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }

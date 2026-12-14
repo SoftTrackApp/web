@@ -1,7 +1,7 @@
 .tabs {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 9.4px;
 }
 
 .tab {
@@ -9,8 +9,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-width: 111.6px;
-  height: 40px;
+  min-width: 110.6px;
+  height: 39px;
   padding: 0 9px;
   border: 1px solid var(--gray-200);
   border-radius: 6px 6px 0 0;
@@ -57,7 +57,7 @@
   align-items: center;
   justify-content: center;
   width: 36px;
-  height: 40px;
+  height: 39px;
   padding: 0;
   border: 1px solid var(--gray-200);
   border-radius: 6px 6px 0 0;
@@ -68,4 +68,10 @@
 
 .add:hover {
   color: var(--gray-700);
+}
+
+@media (max-width: 1024px) {
+  .tabs {
+    overflow-x: auto;
+  }
 }

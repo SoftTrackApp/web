@@ -1,8 +1,6 @@
-import type { Behavior } from '@/entities/behavior-set';
-
 export interface User {
   id: string;
   fName: string;
   lName: string;
-  behaviors?: Behavior[];
+  role?: string;
 }

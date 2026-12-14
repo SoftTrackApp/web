@@ -1,35 +1,53 @@
 import classes from './participants-table.module.css';
+import clsx from 'clsx';
 import { MoreVertical } from 'lucide-react';
-import { Dropdown } from './dropdown';
+import { Dropdown } from '@/shared/ui/dropdown';
 import { RoleBadge } from './role-badge';
 import type { Participant } from '@/entities/participant';
 
 interface ParticipantsTableProps {
   participants: Participant[];
+  selected: number[];
+  onToggle: (id: number) => void;
+  onToggleAll: () => void;
   onEdit: (participant: Participant) => void;
-  onDelete: (participant: Participant) => void;
 }
 
 export function ParticipantsTable({
   participants,
+  selected,
+  onToggle,
+  onToggleAll,
   onEdit,
-  onDelete,
 }: ParticipantsTableProps) {
+  const allSelected =
+    participants.length > 0 && selected.length === participants.length;
+
   return (
     <div className={classes.wrapper}>
       <table className={classes.table}>
         <colgroup>
-          <col className={classes.colParticipant} />
-          <col className={classes.colRole} />
-          <col className={classes.colGroups} />
-          <col className={classes.colActions} />
+          <col className={classes.colCheck} />
+          <col />
+          <col />
+          <col />
+          <col />
         </colgroup>
 
         <thead>
           <tr>
-            <th className={classes.participantHead}>Участник</th>
-            <th>Роль</th>
+            <th className={classes.checkHead}>
+              <input
+                type="checkbox"
+                className={classes.checkbox}
+                checked={allSelected}
+                onChange={onToggleAll}
+                aria-label="Выбрать всех"
+              />
+            </th>
+            <th>Участник</th>
             <th>Группы</th>
+            <th>Роль</th>
             <th />
           </tr>
         </thead>
@@ -37,7 +55,7 @@ export function ParticipantsTable({
         <tbody>
           {participants.length === 0 && (
             <tr>
-              <td className={classes.emptyCell} colSpan={4}>
+              <td className={classes.emptyCell} colSpan={5}>
                 Ничего не найдено
               </td>
             </tr>
@@ -45,45 +63,50 @@ export function ParticipantsTable({
 
           {participants.map((participant) => (
             <tr key={participant.id}>
+              <td className={classes.checkCell}>
+                <input
+                  type="checkbox"
+                  className={classes.checkbox}
+                  checked={selected.includes(participant.id)}
+                  onChange={() => onToggle(participant.id)}
+                  aria-label="Выбрать участника"
+                />
+              </td>
+
               <td>
-                <div className={classes.participant}>
-                  <span className={classes.avatar} />
-                  <span className={classes.name}>
-                    {participant.firstName} {participant.lastName}
-                  </span>
-                </div>
+                <span className={classes.name}>
+                  {participant.firstName} {participant.lastName}
+                </span>
+              </td>
+
+              <td>
+                {participant.role === 'ученик' && (
+                  <div className={classes.groups}>
+                    {participant.groups.map((group) => (
+                      <span key={group} className={classes.group}>
+                        {group}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </td>
 
               <td>
                 <RoleBadge role={participant.role} />
               </td>
 
-              <td className={classes.groupsCell}>
-                <div className={classes.groups}>
-                  {participant.groups.map((group) => (
-                    <span key={group} className={classes.group}>
-                      {group}
-                    </span>
-                  ))}
-                </div>
-              </td>
-
               <td className={classes.actions}>
                 <Dropdown
-                  trigger={<MoreVertical size={16} />}
+                  trigger={<MoreVertical size={20} strokeWidth={2} />}
                   items={[
                     {
                       label: 'Отредактировать',
                       onSelect: () => onEdit(participant),
                     },
-                    {
-                      label: 'Удалить',
-                      onSelect: () => onDelete(participant),
-                    },
                   ]}
-                  width={256}
                   align="end"
-                  triggerClassName={classes.kebab}
+                  panelOffset={9}
+                  triggerClassName={clsx(classes.kebab)}
                 />
               </td>
             </tr>

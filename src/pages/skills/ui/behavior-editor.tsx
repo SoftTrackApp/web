@@ -23,6 +23,8 @@ export function BehaviorEditor({
   const [query, setQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [newSkill, setNewSkill] = useState('');
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -61,9 +63,25 @@ export function BehaviorEditor({
     setSkills((state) => [...state, name]);
   };
 
-  const addFirstFreeSkill = () => {
-    const next = templates.find((template) => !skills.includes(template.name));
-    addSkill(next ? next.name : 'Новый soft skill');
+  const startAddingSkill = () => {
+    setAdding(true);
+    setNewSkill('');
+  };
+
+  const commitNewSkill = () => {
+    const name = newSkill.trim();
+
+    if (name && !skills.includes(name)) {
+      setSkills((state) => [...state, name]);
+    }
+
+    setAdding(false);
+    setNewSkill('');
+  };
+
+  const cancelNewSkill = () => {
+    setAdding(false);
+    setNewSkill('');
   };
 
   return (
@@ -160,9 +178,36 @@ export function BehaviorEditor({
                 </button>
               </div>
             ))}
+
+            {adding && (
+              <div className={classes.skill}>
+                <input
+                  className={classes.skillAddInput}
+                  list="editor-skill-options"
+                  value={newSkill}
+                  autoFocus
+                  placeholder="Название soft skill"
+                  onChange={(event) => setNewSkill(event.target.value)}
+                  onBlur={commitNewSkill}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') commitNewSkill();
+                    if (event.key === 'Escape') {
+                      event.stopPropagation();
+                      cancelNewSkill();
+                    }
+                  }}
+                />
+              </div>
+            )}
           </div>
 
-          <button type="button" className={classes.addSkill} onClick={addFirstFreeSkill}>
+          <datalist id="editor-skill-options">
+            {templates.map((template) => (
+              <option key={template.id} value={template.name} />
+            ))}
+          </datalist>
+
+          <button type="button" className={classes.addSkill} onClick={startAddingSkill}>
             <Plus size={16} strokeWidth={1.33} />
             Добавить soft skill
           </button>

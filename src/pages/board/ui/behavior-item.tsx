@@ -16,8 +16,9 @@ export function BehaviorItem({ behavior, onClick }: BehaviorItemProps) {
       ref={ref}
       role="listitem"
       onClick={onClick}
+      data-title={behavior.name}
     >
-      {behavior.name}
+      <span className={classes.name}>{behavior.name}</span>
     </div>
   );
 }

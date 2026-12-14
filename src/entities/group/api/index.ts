@@ -1,9 +1,9 @@
 import { client } from '@/shared/api/client';
-import type { Group, IntersectionRequest } from '../model/types';
+import type { Group } from '../model/types';
 import type { User } from '@/entities/user';
 
 export const GroupApi = {
-  fetchAcademicGroups: async () => {
+  fetchGroups: async () => {
     try {
       const res = await client.get<Group[]>('/groups/academic');
       return res.data;
@@ -21,14 +21,11 @@ export const GroupApi = {
     }
   },
 
-  fetchIntersection: async (params: IntersectionRequest) => {
+  fetchGroupUsers: async (groupName: string) => {
     try {
-      const res = await client.get<User[]>(`/groups/intersection`, {
-        params: {
-          group: [params.group, params.subgroup],
-        },
+      const res = await client.get<User[]>('/groups/intersection', {
+        params: { group: groupName },
       });
-
       return res.data;
     } catch {
       throw new Error('UNKNOWN_ERROR');

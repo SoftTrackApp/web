@@ -9,8 +9,6 @@ import { useSession, useLogout } from '@/features/session';
 
 const navLinks = [
   { name: 'Главная', to: '/', restricted: false },
-  { name: 'Навыки', to: '/skills', restricted: true },
-  { name: 'Участники', to: '/participants', restricted: true },
   { name: 'Доска оценивания', to: '/board', restricted: true },
   { name: 'Статистика', to: '/dashboard', restricted: false },
 ];
@@ -45,9 +43,16 @@ export function Header() {
 
         <div className={classes.buttons}>
           {board?.currentBoard && (
-            <Button variant="secondary" size="sm" onClick={() => clearBoard.mutate()}>
-              Сохранить доску
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => clearBoard.mutate()}
+              >
+                Сохранить доску
+              </Button>
+              <span className={classes.divider} />
+            </>
           )}
 
           <button onClick={() => logout.mutate()} className={classes.logOut}>

@@ -10,11 +10,11 @@ export function EmptyUserState() {
           <ArrowLeft size={64} />
         </div>
 
-        <Typography variant="h2" className={classes.suggestionTitle}>
+        <Typography variant="h2" className={classes.suggestionText}>
           Начните с выбора ученика
         </Typography>
 
-        <Typography className={classes.suggestionText}>
+        <Typography className={classes.suggestionTitle}>
           Выберите имя из списка слева, чтобы открыть профиль и начать процесс
           оценивания
         </Typography>

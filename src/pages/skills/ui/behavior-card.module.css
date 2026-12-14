@@ -25,7 +25,7 @@
 
 .addRow {
   position: relative;
-  margin-top: 9px;
+  margin-top: 8.5px;
 }
 
 .addButton {
@@ -45,15 +45,15 @@
 .addText {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 7px;
   font-size: 12px;
 }
 
 .skills {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 9px;
+  gap: 11px;
+  margin-top: 9.5px;
 }
 
 .skill {
@@ -61,8 +61,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 44px;
-  padding: 0 15px;
+  height: 43px;
+  padding: 0 15px 0 16px;
   border: 1px solid var(--gray-200);
   border-radius: 8px;
 }

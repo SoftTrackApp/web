@@ -10,7 +10,7 @@ interface SkillSidebarProps {
   userId: string;
   skill: SoftskillStat;
   roundedBorder?: boolean;
-  isStudent?: boolean;
+  isMine?: boolean;
   onClose?: () => void;
 }
 
@@ -21,14 +21,17 @@ export function SkillSidebar({
   skill,
   roundedBorder = true,
   onClose,
-  isStudent = false,
+  isMine = false,
 }: SkillSidebarProps) {
   const [tab, setTab] = useState<Tab>('rates');
 
   const behaviors = useBehaviorStats(userId, skill.id);
-  const records = useRecords({ receiverId: userId, isMine: isStudent });
+  const records = useRecords({ receiverId: userId, isMine });
 
-  const comments = records.data?.content.map((r) => r.comment) ?? [];
+  const comments =
+    records.data?.content
+      .map((r) => r.comment)
+      .filter((comment): comment is string => Boolean(comment?.trim())) ?? [];
 
   if (!records.data) return null;
 
