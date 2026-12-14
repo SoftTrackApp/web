@@ -25,5 +25,4 @@ export interface MetricsSummary {
   courseFallback: boolean;
   daily: number[];
   teacherBars: number[];
-  sessionBars: number[];
 }

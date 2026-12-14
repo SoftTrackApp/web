@@ -106,8 +106,6 @@ export function computeMetrics(
     )
     .sort((a, b) => b - a);
 
-  const sessionBars = [...sessionCounts.values()].sort((a, b) => b - a);
-
   return {
     teachers: teachers.length,
     activeTeachers: activeTeachers.size,
@@ -125,6 +123,5 @@ export function computeMetrics(
     courseFallback,
     daily,
     teacherBars,
-    sessionBars,
   };
 }

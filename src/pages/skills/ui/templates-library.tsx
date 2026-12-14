@@ -46,17 +46,23 @@ export function TemplatesLibrary({
   );
 
   const commitName = () => {
-    const name = draftName.trim() || 'Новый soft skill';
+    const name = draftName.trim();
 
     if (editingId) {
-      onChange(templates.map((item) => (item.id === editingId ? { ...item, name } : item)));
+      const current = templates.find((item) => item.id === editingId);
+
+      if (name) {
+        onChange(templates.map((item) => (item.id === editingId ? { ...item, name } : item)));
+      } else if (current && !current.name) {
+        onChange(templates.filter((item) => item.id !== editingId));
+      }
     }
 
     setEditingId(null);
   };
 
   const create = () => {
-    const template = { id: crypto.randomUUID(), name: 'Новый soft skill' };
+    const template = { id: crypto.randomUUID(), name: '' };
     onChange([...templates, template]);
     setEditingId(template.id);
     setDraftName('');

@@ -107,14 +107,13 @@ export function Ring({ value }: RingProps) {
 
 interface BarsProps {
   data: number[];
-  dense?: boolean;
 }
 
-export function Bars({ data, dense = false }: BarsProps) {
+export function Bars({ data }: BarsProps) {
   const max = Math.max(1, ...data);
 
   return (
-    <div className={dense ? classes.barsDense : classes.bars}>
+    <div className={classes.bars}>
       {data.map((value, index) => (
         <span
           key={index}

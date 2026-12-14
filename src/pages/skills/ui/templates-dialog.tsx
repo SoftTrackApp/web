@@ -24,6 +24,7 @@ export function TemplatesDialog({
   const [name, setName] = useState(templates[0]?.name ?? '');
   const [skills, setSkills] = useState<string[]>(templates[0]?.skills ?? []);
   const [editing, setEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [newSkill, setNewSkill] = useState('');
@@ -41,6 +42,7 @@ export function TemplatesDialog({
     setSelectedId(template.id);
     setName(template.name);
     setSkills(template.skills);
+    setCreating(false);
   };
 
   const editTemplate = (template: BehaviorTemplate) => {
@@ -58,12 +60,11 @@ export function TemplatesDialog({
   };
 
   const createTemplate = () => {
-    const template = { id: crypto.randomUUID(), name: '', skills: [] };
-    onTemplatesChange([...templates, template]);
-    setSelectedId(template.id);
+    setSelectedId(null);
     setName('');
     setSkills([]);
     setEditing(true);
+    setCreating(true);
     setQuery('');
   };
 
@@ -84,7 +85,18 @@ export function TemplatesDialog({
   };
 
   const submit = () => {
-    const cleanName = name.trim() || 'Новый шаблон';
+    const cleanName = name.trim();
+
+    if (!cleanName) return;
+
+    if (creating) {
+      const template = { id: crypto.randomUUID(), name: cleanName, skills };
+      onTemplatesChange([...templates, template]);
+      setSelectedId(template.id);
+      setCreating(false);
+      setEditing(false);
+      return;
+    }
 
     if (editing) {
       onTemplatesChange(
@@ -140,7 +152,7 @@ export function TemplatesDialog({
                   className={classes.itemName}
                   onClick={() => select(template)}
                 >
-                  {template.name || 'Новый шаблон'}
+                  {template.name}
                 </button>
 
                 <DotsMenu
@@ -249,7 +261,12 @@ export function TemplatesDialog({
             </button>
           )}
 
-          <button type="button" className={classes.submit} onClick={submit}>
+          <button
+            type="button"
+            className={classes.submit}
+            onClick={submit}
+            disabled={editing && !name.trim()}
+          >
             {editing ? (
               'Сохранить изменения'
             ) : (

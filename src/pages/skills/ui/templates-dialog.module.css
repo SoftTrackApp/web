@@ -319,6 +319,12 @@
   filter: brightness(0.98);
 }
 
+.submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
+
 @media (max-width: 1024px) {
   .overlay {
     overflow-y: auto;

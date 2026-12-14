@@ -296,7 +296,7 @@ export function MetricsPage() {
             </article>
 
             <article
-              className={classes.card}
+              className={clsx(classes.card, classes.cardSolo)}
               title="Отметки студентов / сессии с отметками"
             >
               <span className={classes.cardLabel}>Отметок за сессию</span>
@@ -304,8 +304,6 @@ export function MetricsPage() {
               <span className={classes.cardValue}>
                 {ratio(metrics.depth, metrics.sessions)}
               </span>
-
-              <Bars data={metrics.sessionBars} dense />
 
               <span className={classes.cardHint}>
                 {metrics.marks} {plural(metrics.marks, [

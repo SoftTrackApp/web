@@ -171,6 +171,10 @@
   background: var(--white);
 }
 
+.cardSolo {
+  justify-content: space-between;
+}
+
 .cardLabel {
   font-size: 14px;
   font-weight: 500;
