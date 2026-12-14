@@ -48,7 +48,7 @@ export function Header() {
             <NavLink
               to="/metrics"
               className={({ isActive }) =>
-                clsx(classes.link, isActive && classes.active)
+                clsx(classes.link, classes.metricsLink, isActive && classes.active)
               }
             >
               Метрики
