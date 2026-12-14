@@ -8,7 +8,10 @@ export const SessionApi = {
       const res = await client.get<Session>('/session');
       return res.data;
     } catch (err) {
-      if (isAxiosError(err) && err.response?.status === 403) {
+      if (
+        isAxiosError(err) &&
+        (err.response?.status === 401 || err.response?.status === 403)
+      ) {
         return null;
       }
 
