@@ -10,7 +10,6 @@ import { can, useSession, useLogout } from '@/features/session';
 const navLinks = [
   { name: 'Главная', to: '/', permission: null },
   { name: 'Доска оценивания', to: '/board', permission: 'evaluate' },
-  { name: 'Статистика', to: '/dashboard', permission: 'selfDashboard' },
 ] as const;
 
 export function Header() {
