@@ -58,6 +58,10 @@
   background: var(--purple-50);
 }
 
+.item:active {
+  background: var(--purple-100);
+}
+
 .itemMenu:hover {
   color: var(--purple-800);
 }

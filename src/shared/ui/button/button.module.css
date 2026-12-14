@@ -6,7 +6,13 @@
   border-radius: 8px;
   border: none;
   cursor: pointer;
-  transition: background-color 200ms;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease,
+    transform 150ms ease;
 }
 
 .lg {

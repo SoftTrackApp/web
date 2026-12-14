@@ -48,6 +48,30 @@ a {
   text-decoration: none;
 }
 
+button,
+a,
+input,
+textarea,
+select,
+[role='button'] {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease,
+    transform 150ms ease;
+}
+
+button:not(:disabled):active,
+[role='button']:active {
+  transform: scale(0.97);
+}
+
+a:active {
+  transform: scale(0.99);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
