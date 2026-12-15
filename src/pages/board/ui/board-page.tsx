@@ -79,12 +79,12 @@ export function BoardPage() {
       const list = allRecords[id] ?? [];
       result[id] = list.filter(
         (record) =>
-          record.title === board?.id && !(record.comment ?? '').trim(),
+          record.title === board?.name && !(record.comment ?? '').trim(),
       ).length;
     });
 
     return result;
-  }, [allRecords, userIds, board?.id]);
+  }, [allRecords, userIds, board?.name]);
 
   const behaviorNames = useMemo(() => {
     const names = new Map<number, string>();
@@ -101,9 +101,9 @@ export function BoardPage() {
   const recordsList = useMemo(
     () =>
       (records.data?.content ?? []).filter(
-        (record) => record.title === board?.id,
+        (record) => record.title === board?.name,
       ),
-    [records.data, board?.id],
+    [records.data, board?.name],
   );
 
   const marks = useMemo(
@@ -137,7 +137,7 @@ export function BoardPage() {
       if (!board || !selectedUser) return;
 
       createRecord.mutate({
-        title: board.id,
+        title: board.name,
         sessionId: board.id,
         behaviorId,
       });
@@ -162,7 +162,7 @@ export function BoardPage() {
     if (!board || !selectedUser || commentsFor === null) return;
 
     await createRecord.mutateAsync({
-      title: board.id,
+      title: board.name,
       sessionId: board.id,
       behaviorId: commentsFor,
       comment: text,
@@ -175,7 +175,7 @@ export function BoardPage() {
     await editRecord.mutateAsync({
       record,
       comment: text,
-      title: board.id,
+      title: board.name,
       sessionId: board.id,
     });
   };
@@ -290,8 +290,9 @@ export function BoardPage() {
         ) : (
           <div className={classes.mobileWrapper}>
             <div className={classes.mobileBoard}>
-              {board.groupName}
-              {board.groupName2 ? ` • ${board.groupName2}` : ''} • {board.name}
+              {[board.groupName, board.groupName2, board.name]
+                .filter(Boolean)
+                .join(' • ')}
             </div>
 
             {users}

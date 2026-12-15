@@ -28,9 +28,14 @@ export function useSetBoard() {
       boardState = { currentBoard: board, usersError: null };
 
       try {
-        const users = board.groupName2
-          ? await GroupApi.fetchIntersection([board.groupName, board.groupName2])
-          : await GroupApi.fetchGroupUsers(board.groupName);
+        const groupNames = [board.groupName, board.groupName2].filter(
+          (name): name is string => Boolean(name),
+        );
+
+        const users =
+          groupNames.length > 1
+            ? await GroupApi.fetchIntersection(groupNames)
+            : await GroupApi.fetchGroupUsers(groupNames[0]);
 
         boardState = { currentBoard: { ...board, users }, usersError: null };
       } catch (err) {

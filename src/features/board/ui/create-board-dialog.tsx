@@ -19,7 +19,7 @@ interface CreateBoardDialogProps {
 
 type Inputs = {
   name: string;
-  group: {
+  group?: {
     label: string;
     value: string;
   };
@@ -38,6 +38,8 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
     register,
     handleSubmit,
     control,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<Inputs>();
 
@@ -52,7 +54,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
       id: createUuid(),
       name: data.name,
       users: [],
-      groupName: data.group.value,
+      groupName: data.group?.value,
       groupName2: data.subgroup?.value,
       behaviorSetId: data.behaviorSet.value,
     });
@@ -94,13 +96,22 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
           <Controller
             name="group"
             control={control}
-            rules={{ required: 'Выберите группу' }}
+            rules={{
+              validate: (value) =>
+                Boolean(value) ||
+                Boolean(getValues('subgroup')) ||
+                'Выберите группу или подгруппу',
+            }}
             render={({ field }) => (
               <Select
                 id="group"
                 placeholder="Выберите группу"
+                isClearable
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(value) => {
+                  field.onChange(value);
+                  void trigger('subgroup');
+                }}
                 options={groups.data.map((group) => ({
                   label: group.name,
                   value: group.name,
@@ -118,13 +129,22 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
           <Controller
             name="subgroup"
             control={control}
+            rules={{
+              validate: (value) =>
+                Boolean(value) ||
+                Boolean(getValues('group')) ||
+                'Выберите группу или подгруппу',
+            }}
             render={({ field }) => (
               <Select
                 id="subgroup"
                 placeholder="Выберите подгруппу"
                 isClearable
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(value) => {
+                  field.onChange(value);
+                  void trigger('group');
+                }}
                 options={otherGroups.data.map((group) => ({
                   label: group.name,
                   value: group.name,
@@ -132,6 +152,10 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
               />
             )}
           />
+
+          {errors.subgroup && (
+            <ErrorMessage>{errors.subgroup.message}</ErrorMessage>
+          )}
         </div>
 
         <div className={classes.field}>

@@ -94,9 +94,9 @@ export function UserDetails({
             </Typography>
 
             <Typography className={classes.groupName}>
-              {board.groupName}
-              {board.groupName2 ? ` • ${board.groupName2}` : ''} &bull;{' '}
-              {board.name}
+              {[board.groupName, board.groupName2, board.name]
+                .filter(Boolean)
+                .join(' • ')}
             </Typography>
           </div>
 
