@@ -128,8 +128,13 @@ export function MetricsPage() {
   const isPending = metrics.isPending;
   const isError = metrics.isError;
 
+  const dayCount =
+    Math.floor(
+      (endOfDay(to).getTime() - startOfDay(from).getTime()) / DAY,
+    ) + 1;
+
   const daily = data?.nsmByDay.map((point) => point.value) ?? [];
-  const chart = daily.length ? daily : [0];
+  const chart = daily.length ? daily : new Array(Math.max(2, dayCount)).fill(0);
 
   const teacherBars = data
     ? data.teacherStats.map((teacher) => teacher.sessions).sort((a, b) => b - a)
