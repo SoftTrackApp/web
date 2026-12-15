@@ -140,11 +140,13 @@ export function MetricsPage() {
     ? data.teacherStats.map((teacher) => teacher.sessions).sort((a, b) => b - a)
     : [];
 
-  const axisStart = data?.nsmByDay[0]?.date
-    ? parseDay(data.nsmByDay[0].date)
+  const hasRange = (data?.nsmByDay.length ?? 0) > 1;
+
+  const axisStart = hasRange
+    ? parseDay(data!.nsmByDay[0].date)
     : startOfDay(from);
-  const axisEnd = data?.nsmByDay.length
-    ? parseDay(data.nsmByDay[data.nsmByDay.length - 1].date)
+  const axisEnd = hasRange
+    ? parseDay(data!.nsmByDay[data!.nsmByDay.length - 1].date)
     : endOfDay(to);
 
   const courseStats = data?.courseStats ?? [];

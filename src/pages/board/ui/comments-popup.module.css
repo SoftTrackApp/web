@@ -143,6 +143,13 @@
   background: var(--purple-600);
 }
 
+@media screen and (max-width: 1200px) {
+  .popup {
+    right: 12px;
+    width: min(420px, calc(100% - 24px));
+  }
+}
+
 @media screen and (max-width: 720px) {
   .popup {
     position: fixed;

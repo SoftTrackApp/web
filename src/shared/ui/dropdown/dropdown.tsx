@@ -37,11 +37,23 @@ export function Dropdown({
 
   useLayoutEffect(() => {
     if (!open || !panelRef.current) return;
-    const rect = panelRef.current.getBoundingClientRect();
-    const overflowRight = rect.right - window.innerWidth;
-    if (overflowRight > -1) {
-      panelRef.current.style.transform = `translateX(${-overflowRight}px)`;
-    }
+
+    const panel = panelRef.current;
+    panel.style.transform = '';
+
+    const rect = panel.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+
+    const shiftX = Math.max(8 - rect.left, Math.min(0, vw - 8 - rect.right));
+    const shiftY = Math.min(0, vh - 8 - rect.bottom);
+
+    const parts: string[] = [];
+
+    if (shiftX !== 0) parts.push(`translateX(${shiftX}px)`);
+    if (shiftY < 0) parts.push(`translateY(${shiftY}px)`);
+
+    panel.style.transform = parts.join(' ');
   }, [open]);
 
   useEffect(() => {

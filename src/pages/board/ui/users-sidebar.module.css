@@ -138,11 +138,13 @@
 
   .homeLink {
     order: 3;
+    flex-shrink: 0;
     justify-content: center;
     height: 44px;
     margin-top: 4px;
     border: 1px solid var(--gray-200);
     border-radius: 12px;
+    background: var(--white);
     color: var(--gray-800);
   }
 

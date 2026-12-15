@@ -354,4 +354,8 @@
     top: 16px;
     right: 16px;
   }
+
+  .head {
+    padding-right: 36px;
+  }
 }

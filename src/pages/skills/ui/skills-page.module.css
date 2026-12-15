@@ -55,7 +55,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 279px);
+  grid-template-columns: repeat(4, minmax(0, 279px));
   gap: 13px;
   padding: 38.5px 80px 40px;
 }
