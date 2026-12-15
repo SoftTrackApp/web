@@ -10,6 +10,7 @@ interface UsersSidebarProps {
   selectedUser: User | null;
   onUserSelect: (u: User) => void;
   onExit: () => void;
+  counts?: Record<string, number>;
 }
 
 export function UsersSidebar({
@@ -17,6 +18,7 @@ export function UsersSidebar({
   selectedUser,
   onUserSelect,
   onExit,
+  counts,
 }: UsersSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -60,7 +62,11 @@ export function UsersSidebar({
               {u.fName} {u.lName}
             </span>
 
-            {u.id === selectedUser?.id && <Check size={20} />}
+            <span className={classes.userCount}>{counts?.[u.id] ?? 0}</span>
+
+            {u.id === selectedUser?.id && (
+              <Check size={20} className={classes.check} />
+            )}
           </div>
         ))}
       </div>

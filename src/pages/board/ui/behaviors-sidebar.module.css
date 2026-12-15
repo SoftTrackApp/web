@@ -37,4 +37,26 @@
     height: auto;
     padding: 16px;
   }
+
+  .behaviorsList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    overflow-y: visible;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .behaviorsList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-y: visible;
+  }
+
+  .sideSection {
+    gap: 12px;
+    padding: 12px;
+    border-radius: 16px;
+  }
 }

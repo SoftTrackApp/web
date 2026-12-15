@@ -1,6 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { RecordApi } from '../api';
-import type { RecordCreate, RecordEdit } from './types';
+import type { RecordCreate, RecordEdit, RecordsResponse } from './types';
 
 interface UseRecordsProps {
   receiverId: string;
@@ -15,6 +20,23 @@ export function useRecords({ receiverId, isMine = false }: UseRecordsProps) {
         ? RecordApi.fetchMyRecords(receiverId)
         : RecordApi.fetchRecords(receiverId),
     enabled: Boolean(receiverId),
+  });
+}
+
+export function useUsersMineRecords(receiverIds: string[]) {
+  return useQueries({
+    queries: receiverIds.map((receiverId) => ({
+      queryKey: ['records', receiverId, true],
+      queryFn: () => RecordApi.fetchMyRecords(receiverId),
+      enabled: Boolean(receiverId),
+    })),
+    combine: (results) =>
+      Object.fromEntries(
+        receiverIds.map((id, index) => [
+          id,
+          (results[index].data as RecordsResponse | undefined)?.content ?? [],
+        ]),
+      ),
   });
 }
 

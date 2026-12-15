@@ -5,11 +5,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/react';
 import { useBehaviorSets } from '@/entities/behavior-set';
+import { ChevronLeft } from 'lucide-react';
 import {
   useCreateRecord,
   useDeleteRecord,
   useEditRecord,
   useRecords,
+  useUsersMineRecords,
   type IRecord,
 } from '@/entities/record';
 import { UsersSidebar } from './users-sidebar';
@@ -19,9 +21,12 @@ import { can, useSession } from '@/features/session';
 import { AccessDenied } from '@/shared/ui/access-denied/access-denied';
 import { BehaviorsSidebar } from './behaviors-sidebar';
 import { ExitBoardDialog } from './exit-board-dialog';
+import { useMediaQuery } from '@/shared/lib/use-media-query';
 
 export function BoardPage() {
   const navigate = useNavigate();
+
+  const isMobile = useMediaQuery('(max-width: 720px)');
 
   const { data } = BoardEntity.useBoard();
   const clearBoard = BoardEntity.useClearBoard();
@@ -59,6 +64,27 @@ export function BoardPage() {
   const createRecord = useCreateRecord(receiverId);
   const deleteRecord = useDeleteRecord(receiverId);
   const editRecord = useEditRecord(receiverId);
+
+  const userIds = useMemo(
+    () => boardForSidebar?.users.map((u) => u.id) ?? [],
+    [boardForSidebar],
+  );
+
+  const allRecords = useUsersMineRecords(userIds);
+
+  const counts = useMemo(() => {
+    const result: Record<string, number> = {};
+
+    userIds.forEach((id) => {
+      const list = allRecords[id] ?? [];
+      result[id] = list.filter(
+        (record) =>
+          record.title === board?.id && !(record.comment ?? '').trim(),
+      ).length;
+    });
+
+    return result;
+  }, [allRecords, userIds, board?.id]);
 
   const behaviorNames = useMemo(() => {
     const names = new Map<number, string>();
@@ -190,56 +216,104 @@ export function BoardPage() {
     return <CreateBoardDialog onClose={() => navigate('/')} />;
   }
 
+  const details = selectedUser ? (
+    <UserDetails
+      board={board}
+      user={selectedUser}
+      dragging={dragging}
+      hideHeader={isMobile}
+      marks={marks}
+      behaviorNames={behaviorNames}
+      commentsFor={commentsFor}
+      comments={comments}
+      onCommentToggle={toggleComments}
+      onCommentClose={() => setCommentsFor(null)}
+      onAddComment={addComment}
+      onEditComment={editComment}
+      onDeleteComment={removeComment}
+      onDeleteBehavior={removeBehavior}
+    />
+  ) : (
+    <EmptyUserState />
+  );
+
+  const behaviors = (
+    <BehaviorsSidebar board={board} onBehaviorClick={addBehavior} />
+  );
+
+  const users = (
+    <UsersSidebar
+      board={boardForSidebar ?? board}
+      selectedUser={selectedUser}
+      onUserSelect={(user) => {
+        setSelectedUserId(user.id);
+        setCommentsFor(null);
+      }}
+      onExit={() => setExitOpen(true)}
+      counts={counts}
+    />
+  );
+
   return (
     <DragDropProvider
       onDragStart={() => setDragging(true)}
       onDragEnd={onDragEnd}
     >
-      <div className={classes.wrapper}>
-        <title>Доска оценивания - SoftTrack</title>
+      <title>Доска оценивания - SoftTrack</title>
 
-        <UsersSidebar
-          board={boardForSidebar ?? board}
-          selectedUser={selectedUser}
-          onUserSelect={(user) => {
-            setSelectedUserId(user.id);
-            setCommentsFor(null);
-          }}
-          onExit={() => setExitOpen(true)}
-        />
+      {isMobile ? (
+        selectedUser ? (
+          <div className={classes.mobileWrapper}>
+            <div className={classes.mobileHeader}>
+              <button
+                type="button"
+                className={classes.back}
+                onClick={() => {
+                  setSelectedUserId(null);
+                  setCommentsFor(null);
+                }}
+                aria-label="Назад к списку"
+              >
+                <ChevronLeft size={24} />
+              </button>
 
-        {selectedUser ? (
-          <UserDetails
-            board={board}
-            user={selectedUser}
-            dragging={dragging}
-            marks={marks}
-            behaviorNames={behaviorNames}
-            commentsFor={commentsFor}
-            comments={comments}
-            onCommentToggle={toggleComments}
-            onCommentClose={() => setCommentsFor(null)}
-            onAddComment={addComment}
-            onEditComment={editComment}
-            onDeleteComment={removeComment}
-            onDeleteBehavior={removeBehavior}
-          />
+              <span className={classes.mobileName}>
+                {selectedUser.fName} {selectedUser.lName}
+              </span>
+
+              <span className={classes.mobileCount}>{marks.length}</span>
+            </div>
+
+            {behaviors}
+            {details}
+          </div>
         ) : (
-          <EmptyUserState />
-        )}
+          <div className={classes.mobileWrapper}>
+            <div className={classes.mobileBoard}>
+              {board.groupName}
+              {board.groupName2 ? ` • ${board.groupName2}` : ''} • {board.name}
+            </div>
 
-        <BehaviorsSidebar board={board} onBehaviorClick={addBehavior} />
+            {users}
+          </div>
+        )
+      ) : (
+        <div className={classes.wrapper}>
+          <div className={classes.usersCol}>{users}</div>
+          <div className={classes.detailsCol}>{details}</div>
+          <div className={classes.behaviorsCol}>{behaviors}</div>
+        </div>
+      )}
 
-        {exitOpen && (
-          <ExitBoardDialog
-            onClose={() => setExitOpen(false)}
-            onConfirm={() => {
-              clearBoard.mutate();
-              navigate('/');
-            }}
-          />
-        )}
-      </div>
+      {exitOpen && (
+        <ExitBoardDialog
+          onClose={() => setExitOpen(false)}
+          onConfirm={() => {
+            clearBoard.mutate();
+            navigate('/');
+          }}
+        />
+      )}
     </DragDropProvider>
   );
 }

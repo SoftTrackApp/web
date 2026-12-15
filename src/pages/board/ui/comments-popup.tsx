@@ -1,6 +1,6 @@
 import classes from './comments-popup.module.css';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, MoreVertical } from 'lucide-react';
+import { ArrowUp, MoreVertical, X } from 'lucide-react';
 import { Dropdown } from '@/shared/ui/dropdown';
 import type { IRecord } from '@/entities/record';
 
@@ -64,61 +64,77 @@ export function CommentsPopup({
   };
 
   return (
-    <div className={classes.popup} ref={rootRef}>
-      <h2 className={classes.title}>Комментарии</h2>
-      <p className={classes.subtitle}>{name}</p>
+    <>
+      <div className={classes.backdrop} onClick={onClose} />
 
-      {comments.length > 0 && (
-        <div className={classes.comments}>
-          {comments.map((record) => (
-            <div key={record.id} className={classes.comment}>
-              <span className={classes.commentText}>{record.comment}</span>
+      <div className={classes.popup} ref={rootRef}>
+        <div className={classes.head}>
+          <h2 className={classes.title}>Комментарии</h2>
 
-              <Dropdown
-                trigger={<MoreVertical size={16} />}
-                triggerClassName={classes.kebab}
-                items={[
-                  {
-                    label: 'Отредактировать',
-                    onSelect: () => startEdit(record),
-                  },
-                  { label: 'Удалить', onSelect: () => onDelete(record) },
-                ]}
-              />
-            </div>
-          ))}
+          <button
+            type="button"
+            className={classes.close}
+            onClick={onClose}
+            aria-label="Закрыть"
+          >
+            <X size={20} />
+          </button>
         </div>
-      )}
 
-      <div className={classes.inputWrapper}>
-        <input
-          ref={inputRef}
-          className={classes.input}
-          placeholder="Введите комментарий"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              submit();
-            }
+        <p className={classes.subtitle}>{name}</p>
 
-            if (e.key === 'Escape' && editing) {
-              setEditing(null);
-              setValue('');
-            }
-          }}
-        />
+        {comments.length > 0 && (
+          <div className={classes.comments}>
+            {comments.map((record) => (
+              <div key={record.id} className={classes.comment}>
+                <span className={classes.commentText}>{record.comment}</span>
 
-        <button
-          type="button"
-          className={classes.send}
-          onClick={submit}
-          disabled={!value.trim()}
-          aria-label="Отправить"
-        >
-          <ArrowUp size={20} />
-        </button>
+                <Dropdown
+                  trigger={<MoreVertical size={16} />}
+                  triggerClassName={classes.kebab}
+                  items={[
+                    {
+                      label: 'Отредактировать',
+                      onSelect: () => startEdit(record),
+                    },
+                    { label: 'Удалить', onSelect: () => onDelete(record) },
+                  ]}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={classes.inputWrapper}>
+          <input
+            ref={inputRef}
+            className={classes.input}
+            placeholder="Введите комментарий"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                submit();
+              }
+
+              if (e.key === 'Escape' && editing) {
+                setEditing(null);
+                setValue('');
+              }
+            }}
+          />
+
+          <button
+            type="button"
+            className={classes.send}
+            onClick={submit}
+            disabled={!value.trim()}
+            aria-label="Отправить"
+          >
+            <ArrowUp size={20} />
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

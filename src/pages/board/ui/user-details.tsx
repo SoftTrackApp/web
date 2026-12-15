@@ -28,6 +28,7 @@ interface UserDetailsProps {
   board: Board;
   user: User;
   dragging: boolean;
+  hideHeader?: boolean;
   marks: BehaviorMark[];
   behaviorNames: Map<number, string>;
   commentsFor: number | null;
@@ -56,6 +57,7 @@ export function UserDetails({
   board,
   user,
   dragging,
+  hideHeader,
   marks,
   behaviorNames,
   commentsFor,
@@ -84,22 +86,25 @@ export function UserDetails({
 
   return (
     <section className={classes.middleSection}>
-      <div className={classes.userInfo}>
-        <div>
-          <Typography variant="h3">
-            {user.fName} {user.lName}
-          </Typography>
+      {!hideHeader && (
+        <div className={classes.userInfo}>
+          <div>
+            <Typography variant="h3">
+              {user.fName} {user.lName}
+            </Typography>
 
-          <Typography className={classes.groupName}>
-            {board.groupName}
-            {board.groupName2 ? ` • ${board.groupName2}` : ''} &bull; {board.name}
-          </Typography>
+            <Typography className={classes.groupName}>
+              {board.groupName}
+              {board.groupName2 ? ` • ${board.groupName2}` : ''} &bull;{' '}
+              {board.name}
+            </Typography>
+          </div>
+
+          <span className={classes.count}>
+            {marks.length} {pluralBehaviors(marks.length)}
+          </span>
         </div>
-
-        <span className={classes.count}>
-          {marks.length} {pluralBehaviors(marks.length)}
-        </span>
-      </div>
+      )}
 
       <div
         className={clsx(classes.content, dragging && classes.dragging)}
