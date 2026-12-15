@@ -28,7 +28,9 @@ export function useSetBoard() {
       boardState = { currentBoard: board, usersError: null };
 
       try {
-        const users = await GroupApi.fetchGroupUsers(board.groupName);
+        const users = board.groupName2
+          ? await GroupApi.fetchIntersection([board.groupName, board.groupName2])
+          : await GroupApi.fetchGroupUsers(board.groupName);
 
         boardState = { currentBoard: { ...board, users }, usersError: null };
       } catch (err) {

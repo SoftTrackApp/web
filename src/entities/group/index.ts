@@ -1,2 +1,2 @@
-export { useGroups } from './model/hooks';
+export { useGroups, useOtherGroups } from './model/hooks';
 export type { Group } from './model/types';

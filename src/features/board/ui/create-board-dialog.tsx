@@ -10,7 +10,7 @@ import { ErrorMessage } from '@/shared/ui/error-message/error-message';
 import { Select } from '@/shared/ui/select/select';
 import { BoardEntity } from '@/entities/board';
 import { useBehaviorSets } from '@/entities/behavior-set';
-import { useGroups } from '@/entities/group';
+import { useGroups, useOtherGroups } from '@/entities/group';
 import { createUuid } from '@/shared/lib/uuid';
 
 interface CreateBoardDialogProps {
@@ -20,6 +20,10 @@ interface CreateBoardDialogProps {
 type Inputs = {
   name: string;
   group: {
+    label: string;
+    value: string;
+  };
+  subgroup?: {
     label: string;
     value: string;
   };
@@ -41,6 +45,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
 
   const behaviorSets = useBehaviorSets();
   const groups = useGroups();
+  const otherGroups = useOtherGroups();
 
   const onSubmit: SubmitHandler<Inputs> = (data) => {
     setBoard.mutate({
@@ -48,6 +53,7 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
       name: data.name,
       users: [],
       groupName: data.group.value,
+      groupName2: data.subgroup?.value,
       behaviorSetId: data.behaviorSet.value,
     });
   };
@@ -57,6 +63,9 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
 
   if (groups.isPending) return null;
   if (groups.error) return <span>{groups.error.message}</span>;
+
+  if (otherGroups.isPending) return null;
+  if (otherGroups.error) return <span>{otherGroups.error.message}</span>;
 
   return (
     <Dialog onClose={onClose}>
@@ -101,6 +110,28 @@ export function CreateBoardDialog({ onClose }: CreateBoardDialogProps) {
           />
 
           {errors.group && <ErrorMessage>{errors.group.message}</ErrorMessage>}
+        </div>
+
+        <div className={classes.field}>
+          <Label htmlFor="subgroup">Подгруппа</Label>
+
+          <Controller
+            name="subgroup"
+            control={control}
+            render={({ field }) => (
+              <Select
+                id="subgroup"
+                placeholder="Выберите подгруппу"
+                isClearable
+                value={field.value}
+                onChange={field.onChange}
+                options={otherGroups.data.map((group) => ({
+                  label: group.name,
+                  value: group.name,
+                }))}
+              />
+            )}
+          />
         </div>
 
         <div className={classes.field}>

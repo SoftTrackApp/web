@@ -6,6 +6,7 @@ export interface Board {
   users: User[];
   behaviorSetId: number;
   groupName: string;
+  groupName2?: string;
 }
 
 export interface BoardState {
