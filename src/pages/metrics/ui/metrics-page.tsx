@@ -1,10 +1,8 @@
 import classes from './metrics-page.module.css';
 import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Typography } from '@/shared/ui/typography/typography';
-import { useUsers } from '@/entities/user';
-import { computeMetrics, useMetricsRecords } from '@/entities/metrics';
-import type { CourseStats } from '@/entities/metrics';
+import { useMetrics, type CourseStats } from '@/entities/metrics';
 import { can, useSession } from '@/features/session';
 import { Area, Bars, Ring } from './charts';
 
@@ -21,17 +19,13 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const toInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-const startOfDay = (value: string) =>
-  new Date(`${value}T00:00:00`).getTime();
+const startOfDay = (value: string) => new Date(`${value}T00:00:00`);
 
-const endOfDay = (value: string) =>
-  new Date(`${value}T23:59:59.999`).getTime();
+const endOfDay = (value: string) => new Date(`${value}T23:59:59.999`);
 
-const ratio = (value: number, base: number) =>
-  base ? number.format(value) : '—';
+const parseDay = (value: string) => new Date(`${value}T00:00:00`);
 
-const percent = (value: number, base: number) =>
-  base ? `${number.format(value)}%` : '—';
+const percent = (value: number) => `${number.format(value)}%`;
 
 const plural = (value: number, forms: [string, string, string]) => {
   const abs = Math.abs(value) % 100;
@@ -43,12 +37,13 @@ const plural = (value: number, forms: [string, string, string]) => {
   return forms[2];
 };
 
-interface CourseCardProps {
-  course: number;
-  stats: CourseStats;
-}
+const courseLabel = (courseCn: string) => {
+  const match = /^k(\d+)$/.exec(courseCn);
 
-function CourseCard({ course, stats }: CourseCardProps) {
+  return match ? `${match[1]} курс` : courseCn;
+};
+
+function CourseCard({ stats }: { stats: CourseStats }) {
   return (
     <article
       className={classes.card}
@@ -56,21 +51,21 @@ function CourseCard({ course, stats }: CourseCardProps) {
     >
       <div className={classes.cardHead}>
         <span className={classes.cardLabel}>Доля отмеченных студентов</span>
-        <span className={classes.badge}>{course} курс</span>
+        <span className={classes.badge}>{courseLabel(stats.courseCn)}</span>
       </div>
 
       <div className={classes.ringWrap}>
-        <Ring value={stats.coverage} />
+        <Ring value={stats.markedPercent} />
 
         <div className={classes.ringText}>
           <span className={classes.ringValue}>
-            {percent(stats.coverage, stats.students)}
+            {stats.totalStudents ? percent(stats.markedPercent) : '—'}
           </span>
 
           <span className={classes.ringHint}>
-            {stats.students
-              ? `${stats.active} из ${stats.students} ${plural(
-                  stats.students,
+            {stats.totalStudents
+              ? `${stats.markedStudents} из ${stats.totalStudents} ${plural(
+                  stats.totalStudents,
                   ['студента', 'студентов', 'студентов'],
                 )}`
               : 'нет студентов'}
@@ -100,20 +95,10 @@ export function MetricsPage() {
 
   const canView = can(session.data?.role, 'metrics');
 
-  const users = useUsers({ enabled: canView });
-  const records = useMetricsRecords(canView ? users.data : undefined);
-
-  const metrics = useMemo(
-    () =>
-      users.data
-        ? computeMetrics(
-            users.data,
-            records.data ?? [],
-            startOfDay(from),
-            endOfDay(to),
-          )
-        : null,
-    [users.data, records.data, from, to],
+  const metrics = useMetrics(
+    startOfDay(from).toISOString(),
+    endOfDay(to).toISOString(),
+    canView,
   );
 
   const setPresetDays = (days: number) => {
@@ -139,11 +124,30 @@ export function MetricsPage() {
     if (value < from) setFrom(value);
   };
 
-  const isPending =
-    users.isPending || (!!users.data?.length && records.isPending);
-  const isError = users.isError || records.isError;
+  const data = metrics.data;
+  const isPending = metrics.isPending;
+  const isError = metrics.isError;
 
-  const courseLabel = metrics?.courseFallback ? 'все курсы' : '1–2 курс';
+  const daily = data?.nsmByDay.map((point) => point.value) ?? [];
+  const chart = daily.length ? daily : [0];
+
+  const teacherBars = data
+    ? data.teacherStats.map((teacher) => teacher.sessions).sort((a, b) => b - a)
+    : [];
+
+  const axisStart = data?.nsmByDay[0]?.date
+    ? parseDay(data.nsmByDay[0].date)
+    : startOfDay(from);
+  const axisEnd = data?.nsmByDay.length
+    ? parseDay(data.nsmByDay[data.nsmByDay.length - 1].date)
+    : endOfDay(to);
+
+  const courseStats = data?.courseStats ?? [];
+  const courseOne =
+    courseStats.find((stats) => stats.courseCn === 'k1') ?? courseStats[0];
+  const courseTwo =
+    courseStats.find((stats) => stats.courseCn === 'k2') ??
+    courseStats.find((stats) => stats !== courseOne);
 
   return (
     <div className={classes.wrapper}>
@@ -210,7 +214,7 @@ export function MetricsPage() {
         </Typography>
       )}
 
-      {canView && !isPending && !isError && metrics && (
+      {canView && !isPending && !isError && data && (
         <>
           <section className={classes.hero}>
             <article
@@ -222,7 +226,7 @@ export function MetricsPage() {
                   <span className={classes.eyebrow}>NSM</span>
 
                   <div className={classes.nsmValue}>
-                    {ratio(metrics.nsm, metrics.students)}
+                    {number.format(data.nsm)}
                   </div>
 
                   <span className={classes.nsmCaption}>
@@ -230,19 +234,19 @@ export function MetricsPage() {
                   </span>
                 </div>
 
-                <span className={classes.badge}>{courseLabel}</span>
+                <span className={classes.badge}>1–2 курс</span>
               </div>
 
-              <Area data={metrics.daily} />
+              <Area data={chart} />
 
               <div className={classes.areaAxis}>
-                <span>{dateFormat.format(startOfDay(from))}</span>
-                <span>{dateFormat.format(endOfDay(to))}</span>
+                <span>{dateFormat.format(axisStart)}</span>
+                <span>{dateFormat.format(axisEnd)}</span>
               </div>
             </article>
 
-            <CourseCard course={1} stats={metrics.courseOne} />
-            <CourseCard course={2} stats={metrics.courseTwo} />
+            {courseOne && <CourseCard stats={courseOne} />}
+            {courseTwo && <CourseCard stats={courseTwo} />}
           </section>
 
           <div className={classes.grid}>
@@ -255,16 +259,16 @@ export function MetricsPage() {
               </span>
 
               <span className={classes.cardValue}>
-                {percent(metrics.width, metrics.teachers)}
+                {percent(data.activeTeachersPercent)}
               </span>
 
               <div className={classes.progress}>
-                <span style={{ width: `${metrics.width}%` }} />
+                <span style={{ width: `${data.activeTeachersPercent}%` }} />
               </div>
 
               <span className={classes.cardHint}>
-                {metrics.activeTeachers} из {metrics.teachers}{' '}
-                {plural(metrics.teachers, [
+                {data.activeTeachersCount} из {data.totalTeachersCount}{' '}
+                {plural(data.totalTeachersCount, [
                   'преподавателя',
                   'преподавателей',
                   'преподавателей',
@@ -281,13 +285,13 @@ export function MetricsPage() {
               </span>
 
               <span className={classes.cardValue}>
-                {ratio(metrics.frequency, metrics.activeTeachers)}
+                {number.format(data.sessionsPerTeacher)}
               </span>
 
-              <Bars data={metrics.teacherBars} />
+              <Bars data={teacherBars} />
 
               <span className={classes.cardHint}>
-                {metrics.sessions} {plural(metrics.sessions, [
+                {data.totalSessions} {plural(data.totalSessions, [
                   'сессия',
                   'сессии',
                   'сессий',
@@ -302,11 +306,11 @@ export function MetricsPage() {
               <span className={classes.cardLabel}>Отметок за сессию</span>
 
               <span className={classes.cardValue}>
-                {ratio(metrics.depth, metrics.sessions)}
+                {number.format(data.recordsPerSession)}
               </span>
 
               <span className={classes.cardHint}>
-                {metrics.marks} {plural(metrics.marks, [
+                {data.totalRecords} {plural(data.totalRecords, [
                   'отметка',
                   'отметки',
                   'отметок',

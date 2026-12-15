@@ -1,7 +1,8 @@
-export { useMetricsRecords } from './model/hooks';
-export { computeMetrics, courseOf } from './model/calc';
+export { MetricsApi } from './api';
+export { useMetrics } from './model/hooks';
 export type {
   CourseStats,
-  MetricsRecord,
-  MetricsSummary,
+  MetricsDashboard,
+  NsmPoint,
+  TeacherStats,
 } from './model/types';
