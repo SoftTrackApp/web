@@ -1,6 +1,7 @@
 import classes from './dropdown.module.css';
 import clsx from 'clsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 
 export interface DropdownItem {
@@ -33,34 +34,57 @@ export function Dropdown({
 }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (!open || !panelRef.current) return;
+    if (!open) return;
 
-    const panel = panelRef.current;
-    panel.style.transform = '';
+    const place = () => {
+      if (!panelRef.current || !triggerRef.current) return;
 
-    const rect = panel.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
+      const panel = panelRef.current;
+      const rect = triggerRef.current.getBoundingClientRect();
 
-    const shiftX = Math.max(8 - rect.left, Math.min(0, vw - 8 - rect.right));
-    const shiftY = Math.min(0, vh - 8 - rect.bottom);
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      const panelWidth = panel.offsetWidth;
+      const panelHeight = panel.offsetHeight;
 
-    const parts: string[] = [];
+      const start = align === 'end' ? rect.right - panelWidth : rect.left;
+      const left = Math.max(8, Math.min(start, vw - 8 - panelWidth));
 
-    if (shiftX !== 0) parts.push(`translateX(${shiftX}px)`);
-    if (shiftY < 0) parts.push(`translateY(${shiftY}px)`);
+      const below = rect.bottom + panelOffset;
+      const above = rect.top - panelOffset - panelHeight;
 
-    panel.style.transform = parts.join(' ');
-  }, [open]);
+      let top = below;
+
+      if (below + panelHeight > vh - 8) {
+        top = above >= 8 ? above : Math.max(8, vh - 8 - panelHeight);
+      }
+
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+    };
+
+    place();
+
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, align, panelOffset]);
 
   useEffect(() => {
     if (!open) return;
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
         setOpen(false);
       }
     };
@@ -83,6 +107,7 @@ export function Dropdown({
   return (
     <div className={clsx(classes.root, className)} ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         data-open={open}
         className={clsx(classes.trigger, triggerClassName)}
@@ -91,54 +116,56 @@ export function Dropdown({
         {trigger}
       </button>
 
-      {open && (
-        <div
-          ref={panelRef}
-          className={clsx(
-            classes.panel,
-            align === 'end' && classes.panelEnd,
-            variant === 'menu' && classes.panelMenu,
-          )}
-          style={{ width: `min(${width}px, calc(100vw - 32px))`, top: `calc(100% + ${panelOffset}px)` }}
-        >
-          {items.map((item, index) => (
-            <button
-              key={`${item.label}-${index}`}
-              type="button"
-              className={clsx(
-                classes.item,
-                variant === 'menu' && classes.itemMenu,
-                item.danger && classes.danger,
-              )}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect?.();
-              }}
-            >
-              {variant === 'checkbox' && (
-                <span
-                  className={clsx(
-                    classes.box,
-                    item.checked && classes.boxChecked,
-                  )}
-                >
-                  {item.checked && (
-                    <Check size={12} strokeWidth={4} className={classes.boxCheck} />
-                  )}
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            className={clsx(
+              classes.panel,
+              align === 'end' && classes.panelEnd,
+              variant === 'menu' && classes.panelMenu,
+            )}
+            style={{ width: `min(${width}px, calc(100vw - 32px))` }}
+          >
+            {items.map((item, index) => (
+              <button
+                key={`${item.label}-${index}`}
+                type="button"
+                className={clsx(
+                  classes.item,
+                  variant === 'menu' && classes.itemMenu,
+                  item.danger && classes.danger,
+                )}
+                onClick={() => {
+                  setOpen(false);
+                  item.onSelect?.();
+                }}
+              >
+                {variant === 'checkbox' && (
+                  <span
+                    className={clsx(
+                      classes.box,
+                      item.checked && classes.boxChecked,
+                    )}
+                  >
+                    {item.checked && (
+                      <Check size={12} strokeWidth={4} className={classes.boxCheck} />
+                    )}
+                  </span>
+                )}
+
+                <span className={clsx(classes.label, item.checked && classes.checked)}>
+                  {item.label}
                 </span>
-              )}
 
-              <span className={clsx(classes.label, item.checked && classes.checked)}>
-                {item.label}
-              </span>
-
-              {variant === 'select' && item.checked && (
-                <Check size={20} strokeWidth={2} className={classes.checkRight} />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+                {variant === 'select' && item.checked && (
+                  <Check size={20} strokeWidth={2} className={classes.checkRight} />
+                )}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
