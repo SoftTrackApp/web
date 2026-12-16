@@ -23,7 +23,7 @@ export function EditParticipantDialog({
   const [role, setRole] = useState<ParticipantRole>(participant.role);
 
   const name = `${participant.firstName} ${participant.lastName}`;
-  const group = participant.groups[0] ?? 'Без группы';
+  const group = participant.groups[0];
 
   return (
     <Dialog onClose={onClose} className={classes.dialog}>
@@ -56,7 +56,7 @@ export function EditParticipantDialog({
             aria-readonly="true"
           />
 
-          {role === 'ученик' && (
+          {group && (
             <input
               className={clsx(classes.input, classes.inputReadonly)}
               value={group}

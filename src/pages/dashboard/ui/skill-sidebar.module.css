@@ -2,8 +2,10 @@
   position: absolute;
   right: 0;
   top: 96px;
-  height: 100%;
+  height: calc(100% - 96px);
   width: 354px;
+  display: flex;
+  flex-direction: column;
   border-left: 1px solid var(--gray-200);
   border-top: 1px solid var(--gray-200);
   margin-left: auto;
@@ -88,6 +90,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .behavior {
@@ -113,4 +127,20 @@
   height: 8px;
   background-color: var(--purple-300);
   border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    border-left: none;
+    border-top: none;
+    border-radius: 0;
+  }
 }

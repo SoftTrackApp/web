@@ -2,6 +2,7 @@ import classes from './templates-dialog.module.css';
 import { useEffect, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
+import { createUuid } from '@/shared/lib/uuid';
 import type { Behavior, SkillTemplate } from '../model/types';
 
 interface BehaviorEditorProps {
@@ -42,20 +43,26 @@ export function BehaviorEditor({
   const commitName = () => {
     const name = draftName.trim();
 
-    if (editingId && name) {
-      onTemplatesChange(
-        templates.map((item) => (item.id === editingId ? { ...item, name } : item)),
-      );
+    if (editingId) {
+      const current = templates.find((item) => item.id === editingId);
+
+      if (name) {
+        onTemplatesChange(
+          templates.map((item) => (item.id === editingId ? { ...item, name } : item)),
+        );
+      } else if (current && !current.name) {
+        onTemplatesChange(templates.filter((item) => item.id !== editingId));
+      }
     }
 
     setEditingId(null);
   };
 
   const createTemplate = () => {
-    const template = { id: crypto.randomUUID(), name: 'Новый soft skill' };
+    const template = { id: createUuid(), name: '' };
     onTemplatesChange([...templates, template]);
     setEditingId(template.id);
-    setDraftName(template.name);
+    setDraftName('');
   };
 
   const addSkill = (name: string) => {
@@ -118,7 +125,15 @@ export function BehaviorEditor({
                     className={classes.itemName}
                     value={draftName}
                     autoFocus
+                    placeholder="Название шаблона"
                     onChange={(event) => setDraftName(event.target.value)}
+                    onFocus={(event) => event.currentTarget.select()}
+                    onClick={(event) => {
+                      const input = event.currentTarget;
+                      if (event.detail === 1 && input.selectionStart === input.selectionEnd) {
+                        input.select();
+                      }
+                    }}
                     onBlur={commitName}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') commitName();

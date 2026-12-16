@@ -11,10 +11,13 @@ export function Area({ data }: AreaProps) {
   const width = 600;
   const height = 150;
   const padding = 8;
-  const max = Math.max(1, ...data);
-  const step = data.length > 1 ? (width - padding * 2) / (data.length - 1) : 0;
 
-  const points = data.map((value, index) => {
+  const series = data.length > 1 ? data : [data[0] ?? 0, data[0] ?? 0];
+
+  const max = Math.max(1, ...series);
+  const step = (width - padding * 2) / (series.length - 1);
+
+  const points = series.map((value, index) => {
     const x = padding + index * step;
     const y = height - padding - (value / max) * (height - padding * 2);
 
@@ -28,7 +31,7 @@ export function Area({ data }: AreaProps) {
     )
     .join(' ');
 
-  const area = `${line} L${(padding + (data.length - 1) * step).toFixed(
+  const area = `${line} L${(padding + (series.length - 1) * step).toFixed(
     1,
   )},${height - padding} L${padding},${height - padding} Z`;
 
@@ -107,14 +110,13 @@ export function Ring({ value }: RingProps) {
 
 interface BarsProps {
   data: number[];
-  dense?: boolean;
 }
 
-export function Bars({ data, dense = false }: BarsProps) {
+export function Bars({ data }: BarsProps) {
   const max = Math.max(1, ...data);
 
   return (
-    <div className={dense ? classes.barsDense : classes.bars}>
+    <div className={classes.bars}>
       {data.map((value, index) => (
         <span
           key={index}

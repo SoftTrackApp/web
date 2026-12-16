@@ -1,13 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import type { User } from '@/entities/user';
 import { MetricsApi } from '../api';
 
-export function useMetricsRecords(users?: User[]) {
-  const ids = users?.map((user) => user.id) ?? [];
-
+export function useMetrics(from: string, to: string, enabled: boolean) {
   return useQuery({
-    queryKey: ['metricsRecords', ids],
-    queryFn: () => MetricsApi.fetchRecords(ids),
-    enabled: ids.length > 0,
+    queryKey: ['metrics', from, to],
+    queryFn: () => MetricsApi.fetchMetrics(from, to),
+    enabled,
   });
 }

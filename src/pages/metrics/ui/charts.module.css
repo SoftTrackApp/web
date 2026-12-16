@@ -17,15 +17,7 @@
   height: 56px;
 }
 
-.barsDense {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 56px;
-}
-
-.bars > span,
-.barsDense > span {
+.bars > span {
   flex: 1;
   min-width: 3px;
   border-radius: 4px 4px 2px 2px;

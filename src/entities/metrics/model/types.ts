@@ -1,23 +1,36 @@
-import type { IRecord } from '@/entities/record';
-
-export interface MetricsRecord extends IRecord {
-  userId: string;
+export interface NsmPoint {
+  date: string;
+  value: number;
 }
 
-export interface MetricsSummary {
-  teachers: number;
-  activeTeachers: number;
-  width: number;
+export interface CourseStats {
+  courseCn: string;
+  markedStudents: number;
+  totalStudents: number;
+  markedPercent: number;
+}
+
+export interface TeacherStats {
+  teacherId: string;
+  fName: string;
+  lName: string;
   sessions: number;
-  frequency: number;
-  depth: number;
-  students: number;
-  activeStudents: number;
-  coverage: number;
-  marks: number;
+  sessionsPerWeek: number;
+  records: number;
+  recordsPerWeek: number;
+  behaviorSets: number;
+}
+
+export interface MetricsDashboard {
   nsm: number;
-  courseFallback: boolean;
-  daily: number[];
-  teacherBars: number[];
-  sessionBars: number[];
+  nsmByDay: NsmPoint[];
+  courseStats: CourseStats[];
+  activeTeachersPercent: number;
+  activeTeachersCount: number;
+  totalTeachersCount: number;
+  sessionsPerTeacher: number;
+  totalSessions: number;
+  recordsPerSession: number;
+  totalRecords: number;
+  teacherStats: TeacherStats[];
 }

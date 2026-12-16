@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, X } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
+import { createUuid } from '@/shared/lib/uuid';
 import type { BehaviorTemplate, SkillTemplate } from '../model/types';
 
 interface TemplatesDialogProps {
@@ -24,6 +25,7 @@ export function TemplatesDialog({
   const [name, setName] = useState(templates[0]?.name ?? '');
   const [skills, setSkills] = useState<string[]>(templates[0]?.skills ?? []);
   const [editing, setEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [newSkill, setNewSkill] = useState('');
@@ -41,6 +43,7 @@ export function TemplatesDialog({
     setSelectedId(template.id);
     setName(template.name);
     setSkills(template.skills);
+    setCreating(false);
   };
 
   const editTemplate = (template: BehaviorTemplate) => {
@@ -58,12 +61,11 @@ export function TemplatesDialog({
   };
 
   const createTemplate = () => {
-    const template = { id: crypto.randomUUID(), name: 'Новый шаблон', skills: [] };
-    onTemplatesChange([...templates, template]);
-    setSelectedId(template.id);
-    setName(template.name);
+    setSelectedId(null);
+    setName('');
     setSkills([]);
     setEditing(true);
+    setCreating(true);
     setQuery('');
   };
 
@@ -84,17 +86,30 @@ export function TemplatesDialog({
   };
 
   const submit = () => {
+    const cleanName = name.trim();
+
+    if (!cleanName) return;
+
+    if (creating) {
+      const template = { id: createUuid(), name: cleanName, skills };
+      onTemplatesChange([...templates, template]);
+      setSelectedId(template.id);
+      setCreating(false);
+      setEditing(false);
+      return;
+    }
+
     if (editing) {
       onTemplatesChange(
         templates.map((item) =>
-          item.id === selectedId ? { ...item, name, skills } : item,
+          item.id === selectedId ? { ...item, name: cleanName, skills } : item,
         ),
       );
       setEditing(false);
       return;
     }
 
-    onSubmit({ name, skills });
+    onSubmit({ name: cleanName, skills });
   };
 
   const visible = templates.filter((item) =>
@@ -163,7 +178,27 @@ export function TemplatesDialog({
           <span className={classes.subtitle}>Состав шаблона</span>
 
           <div className={classes.nameRow}>
-            <span className={classes.name}>{name}</span>
+            {editing ? (
+              <input
+                className={classes.nameInput}
+                value={name}
+                autoFocus
+                placeholder="Название шаблона"
+                onChange={(event) => setName(event.target.value)}
+                onFocus={(event) => event.currentTarget.select()}
+                onClick={(event) => {
+                  const input = event.currentTarget;
+                  if (event.detail === 1 && input.selectionStart === input.selectionEnd) {
+                    input.select();
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') submit();
+                }}
+              />
+            ) : (
+              <span className={classes.name}>{name}</span>
+            )}
 
             {!editing && (
               <button type="button" className={classes.edit} onClick={() => setEditing(true)}>
@@ -227,7 +262,12 @@ export function TemplatesDialog({
             </button>
           )}
 
-          <button type="button" className={classes.submit} onClick={submit}>
+          <button
+            type="button"
+            className={classes.submit}
+            onClick={submit}
+            disabled={editing && !name.trim()}
+          >
             {editing ? (
               'Сохранить изменения'
             ) : (

@@ -7,3 +7,10 @@ export function useGroups() {
     queryFn: GroupApi.fetchGroups,
   });
 }
+
+export function useOtherGroups() {
+  return useQuery({
+    queryKey: ['other-groups'],
+    queryFn: GroupApi.fetchOtherGroups,
+  });
+}

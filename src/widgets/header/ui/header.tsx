@@ -2,16 +2,15 @@ import classes from './header.module.css';
 import clsx from 'clsx';
 import { NavLink } from 'react-router';
 import { Button } from '@/shared/ui/button/button';
-import { Menu } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { BoardEntity } from '@/entities/board';
-import { useSession, useLogout } from '@/features/session';
+import { can, useSession, useLogout } from '@/features/session';
 
 const navLinks = [
-  { name: 'Главная', to: '/', restricted: false },
-  { name: 'Доска оценивания', to: '/board', restricted: true },
-  { name: 'Статистика', to: '/dashboard', restricted: false },
-];
+  { name: 'Главная', to: '/', permission: null },
+  { name: 'Доска оценивания', to: '/board', permission: 'evaluate' },
+] as const;
 
 export function Header() {
   const { data: board } = BoardEntity.useBoard();
@@ -21,6 +20,8 @@ export function Header() {
 
   const logout = useLogout();
 
+  const isMetrics = can(session.data?.role, 'metrics');
+
   const [open, setOpen] = useState(false);
 
   return (
@@ -28,7 +29,7 @@ export function Header() {
       <nav className={classes.nav}>
         {navLinks.map(
           (link) =>
-            (!link.restricted || session.data?.role !== 'студент') && (
+            (!link.permission || can(session.data?.role, link.permission)) && (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -42,6 +43,17 @@ export function Header() {
         )}
 
         <div className={classes.buttons}>
+          {isMetrics && (
+            <NavLink
+              to="/metrics"
+              className={({ isActive }) =>
+                clsx(classes.link, classes.metricsLink, isActive && classes.active)
+              }
+            >
+              Метрики
+            </NavLink>
+          )}
+
           {board?.currentBoard && (
             <>
               <Button
@@ -62,29 +74,68 @@ export function Header() {
       </nav>
 
       {open && (
-        <nav className={classes.mobileNav}>
-          {navLinks.map(
-            (link) =>
-              (!link.restricted || session.data?.role !== 'студент') && (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) =>
-                    clsx(classes.link, isActive && classes.active)
-                  }
-                >
-                  {link.name}
-                </NavLink>
-              ),
-          )}
-
+        <div className={classes.mobileOverlay}>
           <button
-            onClick={() => logout.mutate()}
-            className={classes.mobileLogOut}
+            type="button"
+            className={classes.mobileClose}
+            onClick={() => setOpen(false)}
+            aria-label="Закрыть меню"
           >
-            Выйти
+            <X size={24} />
           </button>
-        </nav>
+
+          <nav className={classes.mobileNav}>
+            {navLinks.map(
+              (link) =>
+                (!link.permission ||
+                  can(session.data?.role, link.permission)) && (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      clsx(classes.mobileLink, isActive && classes.active)
+                    }
+                  >
+                    {link.name}
+                  </NavLink>
+                ),
+            )}
+
+            {isMetrics && (
+              <NavLink
+                to="/metrics"
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  clsx(classes.mobileLink, isActive && classes.active)
+                }
+              >
+                Метрики
+              </NavLink>
+            )}
+
+            {board?.currentBoard && (
+              <button
+                type="button"
+                className={classes.mobileSave}
+                onClick={() => {
+                  clearBoard.mutate();
+                  setOpen(false);
+                }}
+              >
+                Сохранить доску
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => logout.mutate()}
+              className={classes.mobileLogOut}
+            >
+              Выйти
+            </button>
+          </nav>
+        </div>
       )}
 
       <div className={classes.headerMobile}>

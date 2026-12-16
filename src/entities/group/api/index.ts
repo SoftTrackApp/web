@@ -31,4 +31,17 @@ export const GroupApi = {
       throw new Error('UNKNOWN_ERROR');
     }
   },
+
+  fetchIntersection: async (groupNames: string[]) => {
+    try {
+      const params = new URLSearchParams();
+
+      groupNames.forEach((name) => params.append('group', name));
+
+      const res = await client.get<User[]>('/groups/intersection', { params });
+      return res.data;
+    } catch {
+      throw new Error('UNKNOWN_ERROR');
+    }
+  },
 };

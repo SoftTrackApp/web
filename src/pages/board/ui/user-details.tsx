@@ -1,6 +1,6 @@
 import classes from './user-details.module.css';
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/react';
 import {
   ChevronLeft,
@@ -28,6 +28,7 @@ interface UserDetailsProps {
   board: Board;
   user: User;
   dragging: boolean;
+  hideHeader?: boolean;
   marks: BehaviorMark[];
   behaviorNames: Map<number, string>;
   commentsFor: number | null;
@@ -56,6 +57,7 @@ export function UserDetails({
   board,
   user,
   dragging,
+  hideHeader,
   marks,
   behaviorNames,
   commentsFor,
@@ -68,6 +70,7 @@ export function UserDetails({
   onDeleteBehavior,
 }: UserDetailsProps) {
   const { ref } = useDroppable({ id: 'droppable' });
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const [page, setPage] = useState(0);
 
@@ -84,25 +87,32 @@ export function UserDetails({
 
   return (
     <section className={classes.middleSection}>
-      <div className={classes.userInfo}>
-        <div>
-          <Typography variant="h3">
-            {user.fName} {user.lName}
-          </Typography>
+      {!hideHeader && (
+        <div className={classes.userInfo}>
+          <div>
+            <Typography variant="h3">
+              {user.fName} {user.lName}
+            </Typography>
 
-          <Typography className={classes.groupName}>
-            {board.groupName} &bull; {board.name}
-          </Typography>
+            <Typography className={classes.groupName}>
+              {[board.groupName, board.groupName2, board.name]
+                .filter(Boolean)
+                .join(' • ')}
+            </Typography>
+          </div>
+
+          <span className={classes.count}>
+            {marks.length} {pluralBehaviors(marks.length)}
+          </span>
         </div>
-
-        <span className={classes.count}>
-          {marks.length} {pluralBehaviors(marks.length)}
-        </span>
-      </div>
+      )}
 
       <div
         className={clsx(classes.content, dragging && classes.dragging)}
-        ref={ref}
+        ref={(node) => {
+          ref(node);
+          contentRef.current = node;
+        }}
       >
         {dragging ? (
           <div className={classes.dropZone}>
@@ -174,6 +184,7 @@ export function UserDetails({
           <CommentsPopup
             name={behaviorNames.get(commentsFor) ?? 'Поведение'}
             comments={comments}
+            anchorRef={contentRef}
             onClose={onCommentClose}
             onAdd={onAddComment}
             onEdit={onEditComment}

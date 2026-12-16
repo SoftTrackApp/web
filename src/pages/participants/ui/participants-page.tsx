@@ -7,11 +7,15 @@ import {
   type ParticipantRole,
 } from '@/entities/participant';
 import { EditParticipantDialog } from '@/features/participants';
+import { AccessDenied } from '@/shared/ui/access-denied/access-denied';
+import { can, useSession } from '@/features/session';
 import { ParticipantsToolbar } from './participants-toolbar';
 import { ParticipantsTable } from './participants-table';
 import { ParticipantsSkeleton } from './participants-skeleton';
 
 export function ParticipantsPage() {
+  const session = useSession();
+
   const participants = useParticipants();
   const groupOptions = useGroupOptions();
 
@@ -20,6 +24,10 @@ export function ParticipantsPage() {
   const [group, setGroup] = useState<string | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [editing, setEditing] = useState<Participant | null>(null);
+
+  if (!session.isPending && !can(session.data?.role, 'groups')) {
+    return <AccessDenied text="Управление участниками доступно администратору." />;
+  }
 
   const groups = groupOptions.data ?? [];
   const list = participants.data ?? [];

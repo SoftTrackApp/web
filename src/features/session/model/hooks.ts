@@ -25,8 +25,11 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: SessionApi.logOut,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['session'] });
+    onSettled: () => {
+      queryClient.setQueryData(['session'], null);
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'session',
+      });
     },
   });
 }

@@ -1,5 +1,6 @@
 export {
   useRecords,
+  useUsersMineRecords,
   useCreateRecord,
   useDeleteRecord,
   useEditRecord,

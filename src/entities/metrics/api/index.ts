@@ -1,23 +1,12 @@
 import { client } from '@/shared/api/client';
-import type { RecordsResponse } from '@/entities/record';
+import type { MetricsDashboard } from '../model/types';
 
 export const MetricsApi = {
-  fetchRecords: async (userIds: string[]) => {
-    const lists = await Promise.allSettled(
-      userIds.map((id) =>
-        client.get<RecordsResponse>(`/records/by-receiver/${id}`, {
-          params: { page: 0, size: 1000 },
-        }),
-      ),
-    );
+  fetchMetrics: async (from: string, to: string) => {
+    const res = await client.get<MetricsDashboard>('/metrics', {
+      params: { from, to },
+    });
 
-    return lists.flatMap((res, index) =>
-      res.status === 'fulfilled'
-        ? res.value.data.content.map((record) => ({
-            ...record,
-            userId: userIds[index],
-          }))
-        : [],
-    );
+    return res.data;
   },
 };
