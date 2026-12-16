@@ -120,6 +120,7 @@ export function Dropdown({
         createPortal(
           <div
             ref={panelRef}
+            data-dropdown-panel=""
             className={clsx(
               classes.panel,
               align === 'end' && classes.panelEnd,

@@ -1,6 +1,6 @@
 import classes from './user-details.module.css';
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/react';
 import {
   ChevronLeft,
@@ -70,6 +70,7 @@ export function UserDetails({
   onDeleteBehavior,
 }: UserDetailsProps) {
   const { ref } = useDroppable({ id: 'droppable' });
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const [page, setPage] = useState(0);
 
@@ -108,7 +109,10 @@ export function UserDetails({
 
       <div
         className={clsx(classes.content, dragging && classes.dragging)}
-        ref={ref}
+        ref={(node) => {
+          ref(node);
+          contentRef.current = node;
+        }}
       >
         {dragging ? (
           <div className={classes.dropZone}>
@@ -180,6 +184,7 @@ export function UserDetails({
           <CommentsPopup
             name={behaviorNames.get(commentsFor) ?? 'Поведение'}
             comments={comments}
+            anchorRef={contentRef}
             onClose={onCommentClose}
             onAdd={onAddComment}
             onEdit={onEditComment}

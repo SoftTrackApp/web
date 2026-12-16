@@ -1,11 +1,9 @@
 .popup {
-  position: absolute;
+  position: fixed;
   animation: popupIn 200ms ease-out;
   transform-origin: top right;
-  top: 6px;
-  right: 48px;
-  z-index: 10;
-  width: min(420px, calc(100% - 24px));
+  z-index: 150;
+  width: min(420px, calc(100vw - 24px));
   padding: 26px 20px 20px;
   border-radius: 12px;
   background: var(--white);
@@ -143,21 +141,12 @@
   background: var(--purple-600);
 }
 
-@media screen and (max-width: 1200px) {
-  .popup {
-    right: 12px;
-    width: min(420px, calc(100% - 24px));
-  }
-}
-
 @media screen and (max-width: 720px) {
   .popup {
-    position: fixed;
     top: auto;
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 40;
     width: 100%;
     max-height: 80vh;
     overflow-y: auto;
@@ -165,19 +154,11 @@
     border-radius: 24px 24px 0 0;
   }
 
-  .popup::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: var(--backdrop);
-  }
-
   .backdrop {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 39;
+    z-index: 149;
     background: var(--backdrop);
   }
 

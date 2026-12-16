@@ -1,5 +1,6 @@
 import classes from './comments-popup.module.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUp, MoreVertical, X } from 'lucide-react';
 import { Dropdown } from '@/shared/ui/dropdown';
 import type { IRecord } from '@/entities/record';
@@ -7,6 +8,7 @@ import type { IRecord } from '@/entities/record';
 interface CommentsPopupProps {
   name: string;
   comments: IRecord[];
+  anchorRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
   onAdd: (text: string) => Promise<void>;
   onEdit: (record: IRecord, text: string) => Promise<void>;
@@ -16,6 +18,7 @@ interface CommentsPopupProps {
 export function CommentsPopup({
   name,
   comments,
+  anchorRef,
   onClose,
   onAdd,
   onEdit,
@@ -27,13 +30,51 @@ export function CommentsPopup({
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useLayoutEffect(() => {
+    const place = () => {
+      const panel = rootRef.current;
+      const anchor = anchorRef?.current;
+
+      if (!panel || !anchor || window.innerWidth <= 720) {
+        if (panel) {
+          panel.style.left = '';
+          panel.style.top = '';
+        }
+        return;
+      }
+
+      const rect = anchor.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const width = panel.offsetWidth;
+      const rightEdge = rect.right - 48;
+
+      panel.style.left = `${Math.max(8, Math.min(rightEdge - width, vw - 8 - width))}px`;
+      panel.style.top = `${Math.max(8, rect.top + 6)}px`;
+    };
+
+    place();
+
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [anchorRef]);
+
   useEffect(() => {
     inputRef.current?.focus();
   }, [editing]);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Element | null;
+
+      if (
+        !rootRef.current?.contains(target) &&
+        !target?.closest?.('[data-dropdown-panel]')
+      ) {
         onClose();
       }
     };
@@ -63,7 +104,7 @@ export function CommentsPopup({
     setValue(record.comment ?? '');
   };
 
-  return (
+  return createPortal(
     <>
       <div className={classes.backdrop} onClick={onClose} />
 
@@ -135,6 +176,7 @@ export function CommentsPopup({
           </button>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
