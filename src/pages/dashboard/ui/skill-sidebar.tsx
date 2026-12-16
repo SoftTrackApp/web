@@ -97,9 +97,11 @@ export function SkillSidebar({
           <>
             <h3 className={classes.subtitle}>Комментарии</h3>
 
-            {comments.map((comment, i) => (
-              <CommentCard key={i} comment={comment} />
-            ))}
+            <div className={classes.comments}>
+              {comments.map((comment, i) => (
+                <CommentCard key={i} comment={comment} />
+              ))}
+            </div>
           </>
         )}
       </div>

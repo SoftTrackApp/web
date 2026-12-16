@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, X } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
+import { createUuid } from '@/shared/lib/uuid';
 import type { BehaviorTemplate, SkillTemplate } from '../model/types';
 
 interface TemplatesDialogProps {
@@ -90,7 +91,7 @@ export function TemplatesDialog({
     if (!cleanName) return;
 
     if (creating) {
-      const template = { id: crypto.randomUUID(), name: cleanName, skills };
+      const template = { id: createUuid(), name: cleanName, skills };
       onTemplatesChange([...templates, template]);
       setSelectedId(template.id);
       setCreating(false);

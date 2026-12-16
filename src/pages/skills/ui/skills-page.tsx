@@ -7,6 +7,7 @@ import { LibraryIcon } from './library-icon';
 import { SkillTabs } from './skill-tabs';
 import { TemplatesDialog } from './templates-dialog';
 import { useBehaviorTemplates, useSkillSets, useSkillTemplates } from '../model/hooks';
+import { createUuid } from '@/shared/lib/uuid';
 import { AccessDenied } from '@/shared/ui/access-denied/access-denied';
 import { can, useSession } from '@/features/session';
 import type {
@@ -56,7 +57,7 @@ export function SkillsPage() {
   };
 
   const createSet = () => {
-    const set: SkillSet = { id: crypto.randomUUID(), name: 'Новый набор', behaviors: [] };
+    const set: SkillSet = { id: createUuid(), name: 'Новый набор', behaviors: [] };
     setSets([...list, set]);
     setActiveId(set.id);
   };
@@ -93,7 +94,7 @@ export function SkillsPage() {
   const addFromLibrary = ({ name, skills }: { name: string; skills: string[] }) => {
     updateBehaviors([
       ...(activeSet?.behaviors ?? []),
-      { id: crypto.randomUUID(), name, skills: toSkills(skills) },
+      { id: createUuid(), name, skills: toSkills(skills) },
     ]);
 
     setDialogOpen(false);

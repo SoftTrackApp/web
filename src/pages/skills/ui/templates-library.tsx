@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
+import { createUuid } from '@/shared/lib/uuid';
 import type { SkillTemplate } from '../model/types';
 
 interface TemplatesLibraryProps {
@@ -84,7 +85,7 @@ export function TemplatesLibrary({
   };
 
   const create = () => {
-    const template = { id: crypto.randomUUID(), name: '' };
+    const template = { id: createUuid(), name: '' };
     onChange([...templates, template]);
     setEditingId(template.id);
     setDraftName('');

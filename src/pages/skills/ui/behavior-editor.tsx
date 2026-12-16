@@ -2,6 +2,7 @@ import classes from './templates-dialog.module.css';
 import { useEffect, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
+import { createUuid } from '@/shared/lib/uuid';
 import type { Behavior, SkillTemplate } from '../model/types';
 
 interface BehaviorEditorProps {
@@ -58,7 +59,7 @@ export function BehaviorEditor({
   };
 
   const createTemplate = () => {
-    const template = { id: crypto.randomUUID(), name: '' };
+    const template = { id: createUuid(), name: '' };
     onTemplatesChange([...templates, template]);
     setEditingId(template.id);
     setDraftName('');

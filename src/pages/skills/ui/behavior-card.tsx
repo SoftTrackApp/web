@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { LayoutTemplate, Plus } from 'lucide-react';
 import { DotsMenu } from './dots-menu';
 import { TemplatesLibrary } from './templates-library';
+import { createUuid } from '@/shared/lib/uuid';
 import type { Behavior, Skill, SkillTemplate } from '../model/types';
 
 interface BehaviorCardProps {
@@ -30,7 +31,7 @@ export function BehaviorCard({
   const addSkill = (template: SkillTemplate) => {
     if (behavior.skills.some((skill) => skill.name === template.name)) return;
 
-    onSkillsChange([...behavior.skills, { id: crypto.randomUUID(), name: template.name }]);
+    onSkillsChange([...behavior.skills, { id: createUuid(), name: template.name }]);
   };
 
   const removeSkill = (id: string) => {
